@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\Comment;
 use App\Models\Song;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
@@ -27,7 +28,17 @@ class SongController extends BaseController
     /** Detail jednej piesne (Read). */
     public function detail(Request $request): Response
     {
-        return $this->html(['song' => $this->getSongOr404((int)$request->value('id'))]);
+        $song = $this->getSongOr404((int)$request->value('id'));
+        // komentáre tejto piesne (vzťah 1:N cez cudzí kľúč songId)
+        $comments = Comment::getAll('`songId` = ?', [$song->getId()], '`id` desc');
+        // komentár, ktorý sa práve upravuje priamo v zozname (parameter edit)
+        return $this->html([
+            'song' => $song,
+            'comments' => $comments,
+            'editId' => (int)$request->value('edit'),
+            // komentár, pri ktorom sa zobrazí otázka na potvrdenie zmazania (parameter confirmDelete)
+            'deleteId' => (int)$request->value('confirmDelete'),
+        ]);
     }
 
     /** Prázdny formulár na pridanie piesne (Create). */

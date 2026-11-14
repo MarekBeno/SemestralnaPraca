@@ -32,6 +32,7 @@ $active = fn(string $controller) => $current === $controller ? ' aria-current="p
             <ul>
                 <li><a href="<?= $link->url('home.index') ?>"<?= $active('home') ?>>Domov</a></li>
                 <li><a href="<?= $link->url('song.index') ?>"<?= $active('song') ?>>Piesne</a></li>
+                <li><a href="<?= $link->url('comment.index') ?>"<?= $active('comment') ?>>Komentáre</a></li>
                 <li><a href="#">Zoznamy</a></li>
             </ul>
         </nav>

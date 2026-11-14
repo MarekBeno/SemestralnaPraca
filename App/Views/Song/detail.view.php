@@ -1,6 +1,9 @@
 <?php
 
 /** @var \App\Models\Song $song */
+/** @var \App\Models\Comment[] $comments */
+/** @var int $editId */
+/** @var int $deleteId */
 /** @var \Framework\Support\LinkGenerator $link */
 ?>
 <div class="page-title">
@@ -42,15 +45,58 @@
 </div>
 
 <section class="card panel" aria-label="Komentáre">
- <h2>Komentáre (3)</h2>
- <div class="comment-form">
-  <input type="text" placeholder="Napíš komentár..." aria-label="Nový komentár">
-  <button class="btn btn-primary" type="button">Odoslať</button>
- </div>
+ <h2>Komentáre (<?= count($comments) ?>)</h2>
+ <form class="comment-form" method="post" action="<?= $link->url('comment.save') ?>">
+  <input type="hidden" name="songId" value="<?= $song->getId() ?>">
+  <input type="hidden" name="from" value="detail">
+  <input type="text" name="text" maxlength="500" required placeholder="Napíš komentár..." aria-label="Nový komentár">
+  <button class="btn btn-primary" type="submit">Odoslať</button>
+ </form>
  <ul class="comments">
-  <li class="comment"><span class="avatar">JN</span><div><strong>Ján Novák</strong><p>Výborné, čitateľné noty.</p></div></li>
-  <li class="comment"><span class="avatar">EK</span><div><strong>Eva Kováčová</strong><p>Hrali sme to na svadbe, funguje to skvele.</p></div></li>
-  <li class="comment"><span class="avatar">MB</span><div><strong>Marek Beňo</strong><p>Pridal som aj verziu v tónine G dur.</p></div><button class="btn btn-sm" type="button">Zmazať</button></li>
+  <?php foreach ($comments as $comment) : ?>
+   <?php $editing = $comment->isOwn() && $comment->getId() === $editId; ?>
+   <?php $deleting = $comment->isOwn() && $comment->getId() === $deleteId; ?>
+   <li class="comment<?= $editing ? ' editing' : '' ?><?= $deleting ? ' deleting' : '' ?>" id="comment-<?= $comment->getId() ?>">
+    <span class="avatar"><?= e(mb_strtoupper(mb_substr($comment->getAuthor(), 0, 2))) ?></span>
+    <?php if ($editing) : ?>
+     <form class="comment-edit" method="post" action="<?= $link->url('comment.save') ?>">
+      <input type="hidden" name="id" value="<?= $comment->getId() ?>">
+      <input type="hidden" name="songId" value="<?= $song->getId() ?>">
+      <input type="hidden" name="from" value="detail">
+      <strong><?= e($comment->getAuthor()) ?></strong>
+      <textarea name="text" rows="1" maxlength="500" required aria-label="Upraviť komentár"><?= e($comment->getText()) ?></textarea>
+      <div class="comment-actions">
+       <button class="btn btn-sm btn-primary" type="submit">Uložiť</button>
+       <a class="btn btn-sm" href="<?= $link->url('song.detail', ['id' => $song->getId()]) ?>">Zrušiť</a>
+      </div>
+     </form>
+    <?php elseif ($deleting) : ?>
+     <div>
+      <strong><?= e($comment->getAuthor()) ?></strong>
+      <p>Naozaj chceš zmazať tento komentár?</p>
+     </div>
+     <div class="comment-actions">
+      <form class="inline-form" method="post" action="<?= $link->url('comment.delete') ?>">
+       <input type="hidden" name="id" value="<?= $comment->getId() ?>">
+       <input type="hidden" name="from" value="detail">
+       <button class="btn btn-sm btn-primary" type="submit">Áno</button>
+      </form>
+      <a class="btn btn-sm" href="<?= $link->url('song.detail', ['id' => $song->getId()]) ?>">Nie</a>
+     </div>
+    <?php else : ?>
+     <div>
+      <strong><?= e($comment->getAuthor()) ?></strong>
+      <span class="meta"><?= e(date('j. n. Y', strtotime($comment->getCreatedAt()))) ?></span>
+      <p><?= e($comment->getText()) ?></p>
+     </div>
+     <?php if ($comment->isOwn()) : ?>
+      <div class="comment-actions">
+       <a class="btn btn-sm" href="<?= $link->url('song.detail', ['id' => $song->getId(), 'edit' => $comment->getId()]) ?>#comment-<?= $comment->getId() ?>">Upraviť</a>
+       <a class="btn btn-sm" href="<?= $link->url('song.detail', ['id' => $song->getId(), 'confirmDelete' => $comment->getId()]) ?>">Zmazať</a>
+      </div>
+     <?php endif ?>
+    <?php endif ?>
+   </li>
+  <?php endforeach ?>
  </ul>
 </section>
- 
