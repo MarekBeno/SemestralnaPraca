@@ -1,0 +1,194 @@
+/**
+ * Knižnica piesní: dynamické filtrovanie, triedenie a postupné načítavanie cez AJAX.
+ * Server (SongController::filter) vracia JSON, tu sa z neho skladajú karty piesní.
+ */
+
+/** Komunikácia so serverom. */
+class SongApi {
+    constructor(filterUrl) {
+        this.filterUrl = filterUrl;
+        this.controller = null;
+    }
+
+    /** Načíta piesne podľa filtra; staršia rozbehnutá požiadavka sa zruší. */
+    async load(params) {
+        if (this.controller) {
+            this.controller.abort();
+        }
+        this.controller = new AbortController();
+        const url = new URL(this.filterUrl, window.location.href);
+        Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+
+        const response = await fetch(url, {
+            signal: this.controller.signal,
+            headers: {'Accept': 'application/json'},
+        });
+        if (!response.ok) {
+            throw new Error('Server vrátil chybu ' + response.status);
+        }
+        return response.json();
+    }
+}
+
+/** Vytvára DOM prvky kariet piesní (text sa vkladá cez textContent, takže je bezpečný). */
+class SongCardRenderer {
+    constructor(deleteUrl) {
+        this.deleteUrl = deleteUrl;
+    }
+
+    /** Pomocná funkcia na vytvorenie prvku s triedou a textom. */
+    create(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) {
+            element.className = className;
+        }
+        if (text !== undefined) {
+            element.textContent = text;
+        }
+        return element;
+    }
+
+    render(song) {
+        const card = this.create('article', 'card song-card');
+
+        const thumb = this.create('div', 'song-thumb');
+        const title = this.create('h2');
+        const link = this.create('a', 'card-link', song.title);
+        link.href = song.detailUrl;
+        title.append(link);
+        thumb.append(title, this.create('p', '', song.tonality + ' • ' + song.genre));
+
+        const body = this.create('div', 'song-body');
+        const actions = this.create('div', 'card-actions');
+        const edit = this.create('a', 'btn btn-sm', 'Upraviť');
+        edit.href = song.editUrl;
+        actions.append(this.renderDownload(song), edit, this.renderDeleteForm(song));
+        body.append(this.create('p', 'meta', 'Pridal: ' + song.author), actions);
+
+        card.append(thumb, body);
+        return card;
+    }
+
+    renderDownload(song) {
+        const link = this.create('a', 'icon-btn');
+        link.href = '#';
+        link.setAttribute('aria-label', 'Stiahnuť noty – ' + song.title);
+        link.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+        return link;
+    }
+
+    renderDeleteForm(song) {
+        const form = this.create('form', 'inline-form');
+        form.method = 'post';
+        form.action = this.deleteUrl;
+        const id = this.create('input');
+        id.type = 'hidden';
+        id.name = 'id';
+        id.value = song.id;
+        const button = this.create('button', 'btn btn-sm', 'Zmazať');
+        button.type = 'submit';
+        form.append(id, button);
+        return form;
+    }
+}
+
+/** Riadi celú knižnicu: sleduje udalosti filtrov a podľa nich prekresľuje zoznam. */
+class SongLibrary {
+    constructor(root) {
+        this.root = root;
+        this.api = new SongApi(root.dataset.filterUrl);
+        this.renderer = new SongCardRenderer(root.dataset.deleteUrl);
+        this.grid = root.querySelector('#song-grid');
+        this.status = root.querySelector('#song-status');
+        this.empty = root.querySelector('#song-empty');
+        this.more = root.querySelector('#song-more');
+        this.fields = root.querySelectorAll('.filters select, .filters input');
+        this.timer = null;
+        this.total = Number(root.dataset.total);
+        this.bindEvents();
+    }
+
+    bindEvents() {
+        this.root.querySelectorAll('.filters select').forEach((select) => {
+            select.addEventListener('change', () => this.reload());
+        });
+        // pri písaní sa čaká 300 ms po poslednom znaku, aby sa nevolal server po každom písmene
+        this.root.querySelector('.filters input').addEventListener('input', () => {
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => this.reload(), 300);
+        });
+        this.more.querySelector('button').addEventListener('click', () => this.loadMore());
+        // zmazanie piesne: formulár „Zmazať“ na karte sa odošle na pozadí
+        this.grid.addEventListener('submit', (event) => this.deleteSong(event));
+    }
+
+    /** Zmaže pieseň na serveri a odstráni jej kartu bez načítania stránky. */
+    async deleteSong(event) {
+        const form = event.target.closest('form');
+        if (!form) {
+            return;
+        }
+        event.preventDefault();
+        try {
+            const response = await fetch(form.action, {method: 'POST', body: new FormData(form)});
+            if (!response.ok) {
+                throw new Error('Server vrátil chybu ' + response.status);
+            }
+            form.closest('.song-card').remove();
+            this.updateInfo(this.total - 1);
+        } catch (error) {
+            form.submit();
+        }
+    }
+
+    /** Aktuálne hodnoty filtrov ako objekt {q, tonality, genre, sort}. */
+    getFilters() {
+        const filters = {};
+        this.fields.forEach((field) => {
+            filters[field.name] = field.value.trim();
+        });
+        return filters;
+    }
+
+    /** Zmena filtra: zoznam sa vymení za prvú stranu výsledkov. */
+    async reload() {
+        await this.fetchSongs(0, true);
+    }
+
+    /** Tlačidlo „Načítaj ďalšie“: pripojí ďalšiu stranu na koniec zoznamu. */
+    async loadMore() {
+        await this.fetchSongs(this.grid.children.length, false);
+    }
+
+    async fetchSongs(offset, replace) {
+        try {
+            const data = await this.api.load({...this.getFilters(), offset});
+            if (replace) {
+                this.grid.replaceChildren();
+            }
+            data.items.forEach((song) => this.grid.append(this.renderer.render(song)));
+            this.updateInfo(data.total);
+        } catch (error) {
+            // zrušená (nahradená novšou) požiadavka nie je chyba
+            if (error.name !== 'AbortError') {
+                this.status.textContent = 'Piesne sa nepodarilo načítať, skús to znova.';
+            }
+        }
+    }
+
+    /** Aktualizuje počet zobrazených piesní, prázdny stav a tlačidlo „Načítaj ďalšie“. */
+    updateInfo(total) {
+        this.total = total;
+        const shown = this.grid.children.length;
+        this.status.textContent = 'Zobrazené ' + shown + ' z ' + total;
+        this.empty.hidden = total > 0;
+        this.more.hidden = shown >= total;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const root = document.getElementById('song-library');
+    if (root) {
+        new SongLibrary(root);
+    }
+});

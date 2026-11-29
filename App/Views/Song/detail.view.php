@@ -44,7 +44,7 @@
  </aside>
 </div>
 
-<section class="card panel" aria-label="Komentáre">
+<section class="card panel" id="comments" aria-label="Komentáre">
  <h2>Komentáre (<?= count($comments) ?>)</h2>
  <form class="comment-form" method="post" action="<?= $link->url('comment.save') ?>">
   <input type="hidden" name="songId" value="<?= $song->getId() ?>">
@@ -100,3 +100,4 @@
   <?php endforeach ?>
  </ul>
 </section>
+<script src="<?= $link->asset('js/comments.js') ?>"></script>

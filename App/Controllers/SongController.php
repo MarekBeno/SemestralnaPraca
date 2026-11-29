@@ -19,10 +19,71 @@ class SongController extends BaseController
         return true;
     }
 
-    /** Zoznam všetkých piesní (Read). */
+    /** Počet piesní načítaných naraz (prvá strana aj každé „Načítaj ďalšie“). */
+    private const PAGE_SIZE = 6;
+
+    /** Povolené spôsoby triedenia: kľúč z formulára => časť ORDER BY (nikdy sa nevkladá priamo vstup). */
+    private const SORTS = [
+        'newest' => '`id` desc',
+        'oldest' => '`id` asc',
+        'title' => '`title` asc',
+        'title_desc' => '`title` desc',
+        'tonality' => '`tonality` asc, `title` asc',
+    ];
+
+    /** Zoznam piesní (Read): prvá strana sa vykreslí na serveri, ďalšie dopĺňa JavaScript cez akciu filter. */
     public function index(Request $request): Response
     {
-        return $this->html(['songs' => Song::getAll(orderBy: '`id` desc')]);
+        return $this->html([
+            'songs' => Song::getAll(orderBy: self::SORTS['newest'], limit: self::PAGE_SIZE),
+            'total' => Song::getCount(),
+            'pageSize' => self::PAGE_SIZE,
+            'tonalities' => Song::TONALITIES,
+            'genres' => Song::GENRES,
+        ]);
+    }
+
+    /**
+     * AJAX: vráti JSON s piesňami podľa filtra (q, tonality, genre), triedenia (sort) a stránkovania (offset).
+     * Všetky hodnoty idú do dotazu ako parametre (prepared statement), triedenie len z whitelistu.
+     */
+    public function filter(Request $request): Response
+    {
+        $where = [];
+        $params = [];
+
+        $q = trim((string)$request->value('q'));
+        if ($q !== '') {
+            // znaky % a _ v hľadanom texte escapujeme, aby sa brali doslovne
+            $like = '%' . addcslashes($q, '%_\\') . '%';
+            $where[] = '(`title` LIKE ? OR `author` LIKE ?)';
+            array_push($params, $like, $like);
+        }
+        foreach (['tonality', 'genre'] as $column) {
+            $value = trim((string)$request->value($column));
+            if ($value !== '') {
+                $where[] = "`$column` = ?";
+                $params[] = $value;
+            }
+        }
+        $whereSql = count($where) > 0 ? implode(' AND ', $where) : null;
+
+        $sort = self::SORTS[(string)$request->value('sort')] ?? self::SORTS['newest'];
+        $offset = max(0, (int)$request->value('offset'));
+
+        $items = [];
+        foreach (Song::getAll($whereSql, $params, $sort, self::PAGE_SIZE, $offset) as $song) {
+            $items[] = [
+                'id' => $song->getId(),
+                'title' => $song->getTitle(),
+                'tonality' => $song->getTonality(),
+                'genre' => $song->getGenre(),
+                'author' => $song->getAuthor(),
+                'detailUrl' => $this->url('song.detail', ['id' => $song->getId()]),
+                'editUrl' => $this->url('song.edit', ['id' => $song->getId()]),
+            ];
+        }
+        return $this->json(['items' => $items, 'total' => Song::getCount($whereSql, $params)]);
     }
 
     /** Detail jednej piesne (Read). */

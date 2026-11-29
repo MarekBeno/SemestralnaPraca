@@ -13,7 +13,7 @@
     </div>
 </div>
 
-<section class="card panel" aria-label="Zoznam komentárov">
+<section class="card panel" id="comments" aria-label="Zoznam komentárov">
     <?php if (count($comments) > 0) : ?>
         <ul class="comments">
             <?php foreach ($comments as $comment) : ?>
@@ -74,3 +74,4 @@
         <p class="empty">Zatiaľ tu nie sú žiadne komentáre.</p>
     <?php endif ?>
 </section>
+<script src="<?= $link->asset('js/comments.js') ?>"></script>

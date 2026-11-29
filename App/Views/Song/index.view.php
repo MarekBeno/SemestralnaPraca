@@ -1,6 +1,10 @@
 <?php
 
 /** @var \App\Models\Song[] $songs */
+/** @var int $total */
+/** @var int $pageSize */
+/** @var array $tonalities */
+/** @var array $genres */
 /** @var \Framework\Support\LinkGenerator $link */
 ?>
 <section class="hero">
@@ -9,15 +13,43 @@
     <a class="btn btn-white" href="<?= $link->url('song.add') ?>">Pridať novú pieseň</a>
 </section>
 
-<section class="card filters" aria-label="Filtrovanie piesní">
-    <strong>Filtrovanie</strong>
-    <select aria-label="Tónina"><option>Tónina</option><option>C dur</option><option>G dur</option></select>
-    <select aria-label="Typ / Žáner"><option>Typ / Žáner</option><option>Ľudová</option><option>Valčík</option><option>Polka</option></select>
-    <input class="search" type="search" placeholder="Vyhľadaj pieseň, autora..." aria-label="Vyhľadávanie">
-</section>
+<div id="song-library"
+     data-filter-url="<?= e($link->url('song.filter')) ?>"
+     data-delete-url="<?= e($link->url('song.delete')) ?>"
+     data-page-size="<?= $pageSize ?>"
+     data-total="<?= $total ?>">
 
-<?php if (count($songs) > 0) : ?>
-    <section class="song-grid" aria-label="Zoznam piesní">
+    <section class="card filters" aria-label="Filtrovanie piesní">
+        <strong>Filtrovanie</strong>
+        <select name="tonality" aria-label="Tónina">
+            <option value="">Tónina</option>
+            <?php foreach ($tonalities as $group => $names) : ?>
+                <optgroup label="<?= e($group) ?>">
+                    <?php foreach ($names as $name) : ?>
+                        <option value="<?= e($name) ?>"><?= e($name) ?></option>
+                    <?php endforeach ?>
+                </optgroup>
+            <?php endforeach ?>
+        </select>
+        <select name="genre" aria-label="Typ / Žáner">
+            <option value="">Typ / Žáner</option>
+            <?php foreach ($genres as $genre) : ?>
+                <option value="<?= e($genre) ?>"><?= e($genre) ?></option>
+            <?php endforeach ?>
+        </select>
+        <select name="sort" aria-label="Triedenie">
+            <option value="newest">Najnovšie</option>
+            <option value="oldest">Najstaršie</option>
+            <option value="title">Názov A–Z</option>
+            <option value="title_desc">Názov Z–A</option>
+            <option value="tonality">Tónina</option>
+        </select>
+        <input class="search" name="q" type="search" placeholder="Vyhľadaj pieseň, autora..." aria-label="Vyhľadávanie">
+    </section>
+
+    <p class="meta" id="song-status" aria-live="polite">Zobrazené <?= count($songs) ?> z <?= $total ?></p>
+
+    <section class="song-grid" id="song-grid" aria-label="Zoznam piesní">
         <?php foreach ($songs as $song) : ?>
             <article class="card song-card">
                 <div class="song-thumb">
@@ -40,7 +72,10 @@
             </article>
         <?php endforeach ?>
     </section>
-    <div class="more"><a class="btn" href="#">Načítaj ďalšie</a></div>
-<?php else : ?>
-    <p class="empty">V knižnici zatiaľ nie sú žiadne piesne.</p>
-<?php endif ?>
+
+    <p class="empty" id="song-empty"<?= $total > 0 ? ' hidden' : '' ?>>Žiadne piesne nezodpovedajú zadaným filtrom.</p>
+    <div class="more" id="song-more"<?= $total > count($songs) ? '' : ' hidden' ?>>
+        <button class="btn" type="button">Načítaj ďalšie</button>
+    </div>
+</div>
+<script src="<?= $link->asset('js/songs.js') ?>"></script>
