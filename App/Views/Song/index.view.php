@@ -6,11 +6,16 @@
 /** @var array $tonalities */
 /** @var array $genres */
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \Framework\Auth\AppUser $user */
 ?>
 <section class="hero">
     <h1>Objavuj hudobnú knižnicu</h1>
     <p>Prehliadaj piesne, vytváraj zoznamy a zdieľaj noty s ostatnými hudobníkmi</p>
-    <a class="btn btn-white" href="<?= $link->url('song.add') ?>">Pridať novú pieseň</a>
+    <?php if ($user->isLoggedIn()) : ?>
+        <a class="btn btn-white" href="<?= $link->url('song.add') ?>">Pridať novú pieseň</a>
+    <?php else : ?>
+        <a class="btn btn-white" href="<?= $link->url('auth.login') ?>">Prihlás sa a pridaj pieseň</a>
+    <?php endif ?>
 </section>
 
 <div id="song-library"
@@ -62,11 +67,13 @@
                         <a class="icon-btn" href="#" aria-label="Stiahnuť noty – <?= e($song->getTitle()) ?>">
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
                         </a>
-                        <a class="btn btn-sm" href="<?= $link->url('song.edit', ['id' => $song->getId()]) ?>">Upraviť</a>
-                        <form class="inline-form" method="post" action="<?= $link->url('song.delete') ?>">
-                            <input type="hidden" name="id" value="<?= $song->getId() ?>">
-                            <button class="btn btn-sm" type="submit">Zmazať</button>
-                        </form>
+                        <?php if ($song->isOwnedBy($user)) : ?>
+                            <a class="btn btn-sm" href="<?= $link->url('song.edit', ['id' => $song->getId()]) ?>">Upraviť</a>
+                            <form class="inline-form" method="post" action="<?= $link->url('song.delete') ?>">
+                                <input type="hidden" name="id" value="<?= $song->getId() ?>">
+                                <button class="btn btn-sm" type="submit">Zmazať</button>
+                            </form>
+                        <?php endif ?>
                     </div>
                 </div>
             </article>

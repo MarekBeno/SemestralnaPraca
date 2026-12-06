@@ -8,11 +8,14 @@ CREATE TABLE `songs`
     `title`    VARCHAR(100) NOT NULL,
     `tonality` VARCHAR(20)  NOT NULL,
     `genre`    VARCHAR(50)  NOT NULL,
-    `author`   VARCHAR(100) NOT NULL
+    `author`   VARCHAR(100) NOT NULL,
+    `userId`   INT          NOT NULL,
+    CONSTRAINT `fk_songs_user` FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 -- ukážkové dáta
-INSERT INTO `songs` (`title`, `tonality`, `genre`, `author`)
-VALUES ('Kopala studienku', 'G dur', 'Ľudová', 'Marek Beňo'),
-       ('Viedenský valčík', 'C dur', 'Valčík', 'Eva Kováčová'),
-       ('Polka z Detvy', 'B dur', 'Polka', 'Ján Novák');
+-- `author` je meno autora zobrazené na karte, `userId` určuje vlastníka (smie pieseň upraviť a zmazať)
+INSERT INTO `songs` (`title`, `tonality`, `genre`, `author`, `userId`)
+VALUES ('Kopala studienku', 'G dur', 'Ľudová', 'marek', 1),
+       ('Viedenský valčík', 'C dur', 'Valčík', 'eva', 2),
+       ('Polka z Detvy', 'B dur', 'Polka', 'jan', 3);

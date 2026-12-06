@@ -5,11 +5,16 @@
 /** @var int $editId */
 /** @var int $deleteId */
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \Framework\Auth\AppUser $user */
 ?>
 <div class="page-title">
     <h1>Komentáre</h1>
     <div class="actions">
-        <a class="btn btn-primary" href="<?= $link->url('comment.add') ?>">Pridať komentár</a>
+        <?php if ($user->isLoggedIn()) : ?>
+            <a class="btn btn-primary" href="<?= $link->url('comment.add') ?>">Pridať komentár</a>
+        <?php else : ?>
+            <a class="btn btn-primary" href="<?= $link->url('auth.login') ?>">Prihlás sa a komentuj</a>
+        <?php endif ?>
     </div>
 </div>
 
@@ -18,8 +23,8 @@
         <ul class="comments">
             <?php foreach ($comments as $comment) : ?>
                 <?php $song = $comment->getSong(); ?>
-                <?php $editing = $comment->isOwn() && $comment->getId() === $editId; ?>
-                <?php $deleting = $comment->isOwn() && $comment->getId() === $deleteId; ?>
+                <?php $editing = $comment->isOwnedBy($user) && $comment->getId() === $editId; ?>
+                <?php $deleting = $comment->isOwnedBy($user) && $comment->getId() === $deleteId; ?>
                 <li class="comment<?= $editing ? ' editing' : '' ?><?= $deleting ? ' deleting' : '' ?>" id="comment-<?= $comment->getId() ?>">
                     <span class="avatar"><?= e(mb_strtoupper(mb_substr($comment->getAuthor(), 0, 2))) ?></span>
                     <?php if ($editing) : ?>
@@ -60,7 +65,7 @@
                                 <a href="<?= $link->url('song.detail', ['id' => $song->getId()]) ?>"><strong><?= e($song->getTitle()) ?></strong></a>
                             </p>
                         </div>
-                        <?php if ($comment->isOwn()) : ?>
+                        <?php if ($comment->isOwnedBy($user)) : ?>
                             <div class="comment-actions">
                                 <a class="btn btn-sm" href="<?= $link->url('comment.index', ['edit' => $comment->getId()]) ?>#comment-<?= $comment->getId() ?>">Upraviť</a>
                                 <a class="btn btn-sm" href="<?= $link->url('comment.index', ['confirmDelete' => $comment->getId()]) ?>">Zmazať</a>

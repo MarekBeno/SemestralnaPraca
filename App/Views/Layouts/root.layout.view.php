@@ -32,7 +32,6 @@ $active = fn(string $controller) => $current === $controller ? ' aria-current="p
             <ul>
                 <li><a href="<?= $link->url('home.index') ?>"<?= $active('home') ?>>Domov</a></li>
                 <li><a href="<?= $link->url('song.index') ?>"<?= $active('song') ?>>Piesne</a></li>
-                <li><a href="<?= $link->url('comment.index') ?>"<?= $active('comment') ?>>Komentáre</a></li>
                 <li><a href="#">Zoznamy</a></li>
             </ul>
         </nav>
@@ -42,7 +41,7 @@ $active = fn(string $controller) => $current === $controller ? ' aria-current="p
                 <a class="btn btn-cream" href="<?= $link->url('auth.logout') ?>">Odhlásiť sa</a>
             <?php } else { ?>
                 <a class="btn btn-cream" href="<?= $link->url('auth.login') ?>">Prihlásiť sa</a>
-                <a class="btn btn-light" href="#">Registrovať sa</a>
+                <a class="btn btn-light" href="<?= $link->url('auth.register') ?>">Registrovať sa</a>
             <?php } ?>
         </div>
     </div>

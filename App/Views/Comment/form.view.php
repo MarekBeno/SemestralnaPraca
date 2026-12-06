@@ -5,6 +5,7 @@
 /** @var string[] $errors */
 /** @var string $from */
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \Framework\Auth\AppUser $user */
 ?>
 <section class="card panel form-panel" aria-label="Formulár komentára">
     <h1><?= $comment->getId() ? 'Úprava komentára' : 'Nový komentár' ?></h1>
@@ -17,7 +18,7 @@
         </div>
     <?php endif ?>
 
-    <p class="meta">Komentuješ ako <strong><?= e(\App\Models\Comment::CURRENT_USER) ?></strong></p>
+    <p class="meta">Komentuješ ako <strong><?= e($user->getName()) ?></strong></p>
 
     <form method="post" action="<?= $link->url('comment.save') ?>">
         <input type="hidden" name="id" value="<?= $comment->getId() ?>">

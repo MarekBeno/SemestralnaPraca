@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Framework\Auth\AppUser;
 use Framework\Core\Model;
 
 /**
@@ -10,12 +11,11 @@ use Framework\Core\Model;
  */
 class Comment extends Model
 {
-    /** Zatiaľ bez prihlasovania je používateľom vždy testovací používateľ. */
-    public const CURRENT_USER = 'tester';
-
     protected ?int $id = null;
     protected ?int $songId = null;
     protected ?string $author = null;
+    /** Autor komentára (cudzí kľúč na users.id). */
+    protected ?int $userId = null;
     protected ?string $text = null;
     protected ?string $createdAt = null;
 
@@ -25,10 +25,20 @@ class Comment extends Model
         return $this->getOneRelated(Song::class);
     }
 
-    /** Patrí komentár aktuálnemu (testovaciemu) používateľovi? Len svoje komentáre možno upraviť a zmazať. */
-    public function isOwn(): bool
+    /** Patrí komentár danému používateľovi? Len vlastné komentáre možno upraviť a zmazať. */
+    public function isOwnedBy(AppUser $user): bool
     {
-        return $this->author === self::CURRENT_USER;
+        return $user->isLoggedIn() && $this->userId === $user->getId();
+    }
+
+    public function getUserId(): ?int
+    {
+        return $this->userId;
+    }
+
+    public function setUserId(int $userId): void
+    {
+        $this->userId = $userId;
     }
 
     public function getId(): ?int

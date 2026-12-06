@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Framework\Auth\AppUser;
 use Framework\Core\Model;
 
 /**
@@ -26,6 +27,24 @@ class Song extends Model
     protected ?string $tonality = null;
     protected ?string $genre = null;
     protected ?string $author = null;
+    /** Vlastník piesne (cudzí kľúč na users.id). */
+    protected ?int $userId = null;
+
+    /** Je pieseň vlastníctvom daného používateľa? Neprihlásený nie je vlastníkom ničoho. */
+    public function isOwnedBy(AppUser $user): bool
+    {
+        return $user->isLoggedIn() && $this->userId === $user->getId();
+    }
+
+    public function getUserId(): ?int
+    {
+        return $this->userId;
+    }
+
+    public function setUserId(int $userId): void
+    {
+        $this->userId = $userId;
+    }
 
     public function getId(): ?int
     {

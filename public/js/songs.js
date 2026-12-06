@@ -62,7 +62,11 @@ class SongCardRenderer {
         const actions = this.create('div', 'card-actions');
         const edit = this.create('a', 'btn btn-sm', 'Upraviť');
         edit.href = song.editUrl;
-        actions.append(this.renderDownload(song), edit, this.renderDeleteForm(song));
+        actions.append(this.renderDownload(song));
+        // Upraviť a Zmazať vidí len vlastník piesne (server to kontroluje aj pri samotnej akcii)
+        if (song.canEdit) {
+            actions.append(edit, this.renderDeleteForm(song));
+        }
         body.append(this.create('p', 'meta', 'Pridal: ' + song.author), actions);
 
         card.append(thumb, body);
@@ -131,8 +135,10 @@ class SongLibrary {
         event.preventDefault();
         try {
             const response = await fetch(form.action, {method: 'POST', body: new FormData(form)});
-            if (!response.ok) {
-                throw new Error('Server vrátil chybu ' + response.status);
+            // po úspešnom zmazaní server presmeruje na zoznam piesní; presmerovanie na prihlásenie znamená neúspech
+            const target = new URL(response.url).searchParams.get('c');
+            if (!response.ok || target !== 'song') {
+                throw new Error('Pieseň sa nepodarilo zmazať');
             }
             form.closest('.song-card').remove();
             this.updateInfo(this.total - 1);

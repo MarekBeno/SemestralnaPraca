@@ -5,10 +5,12 @@
 /** @var int $editId */
 /** @var int $deleteId */
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \Framework\Auth\AppUser $user */
 ?>
 <div class="page-title">
  <h1><?= e($song->getTitle()) ?></h1>
  <span class="chip">Verejná</span>
+ <?php if ($song->isOwnedBy($user)) : ?>
  <div class="actions">
   <a class="btn" href="<?= $link->url('song.edit', ['id' => $song->getId(), 'from' => 'detail']) ?>">Upraviť pieseň</a>
   <form class="inline-form" method="post" action="<?= $link->url('song.delete') ?>">
@@ -16,6 +18,7 @@
     <button class="btn" type="submit">Zmazať pieseň</button>
    </form>
  </div>
+ <?php endif ?>
 </div>
 
 <div class="detail-grid">
@@ -46,16 +49,20 @@
 
 <section class="card panel" id="comments" aria-label="Komentáre">
  <h2>Komentáre (<?= count($comments) ?>)</h2>
+ <?php if ($user->isLoggedIn()) : ?>
  <form class="comment-form" method="post" action="<?= $link->url('comment.save') ?>">
   <input type="hidden" name="songId" value="<?= $song->getId() ?>">
   <input type="hidden" name="from" value="detail">
   <input type="text" name="text" maxlength="500" required placeholder="Napíš komentár..." aria-label="Nový komentár">
   <button class="btn btn-primary" type="submit">Odoslať</button>
  </form>
+ <?php else : ?>
+ <p class="meta">Na pridanie komentára sa <a href="<?= $link->url('auth.login') ?>">prihlás</a>.</p>
+ <?php endif ?>
  <ul class="comments">
   <?php foreach ($comments as $comment) : ?>
-   <?php $editing = $comment->isOwn() && $comment->getId() === $editId; ?>
-   <?php $deleting = $comment->isOwn() && $comment->getId() === $deleteId; ?>
+   <?php $editing = $comment->isOwnedBy($user) && $comment->getId() === $editId; ?>
+   <?php $deleting = $comment->isOwnedBy($user) && $comment->getId() === $deleteId; ?>
    <li class="comment<?= $editing ? ' editing' : '' ?><?= $deleting ? ' deleting' : '' ?>" id="comment-<?= $comment->getId() ?>">
     <span class="avatar"><?= e(mb_strtoupper(mb_substr($comment->getAuthor(), 0, 2))) ?></span>
     <?php if ($editing) : ?>
@@ -89,7 +96,7 @@
       <span class="meta"><?= e(date('j. n. Y', strtotime($comment->getCreatedAt()))) ?></span>
       <p><?= e($comment->getText()) ?></p>
      </div>
-     <?php if ($comment->isOwn()) : ?>
+     <?php if ($comment->isOwnedBy($user)) : ?>
       <div class="comment-actions">
        <a class="btn btn-sm" href="<?= $link->url('song.detail', ['id' => $song->getId(), 'edit' => $comment->getId()]) ?>#comment-<?= $comment->getId() ?>">Upraviť</a>
        <a class="btn btn-sm" href="<?= $link->url('song.detail', ['id' => $song->getId(), 'confirmDelete' => $comment->getId()]) ?>">Zmazať</a>

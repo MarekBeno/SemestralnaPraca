@@ -14,9 +14,13 @@ use Framework\Http\Responses\Response;
  */
 class SongController extends BaseController
 {
+    /** Akcie, ktoré smú vykonať iba prihlásení používatelia. Ostatné (zoznam, filter, detail) sú verejné. */
+    private const PROTECTED_ACTIONS = ['add', 'edit', 'save', 'delete'];
+
+    /** Neprihlásený používateľ sa pri chránenej akcii presmeruje na prihlásenie (rieši framework). */
     public function authorize(Request $request, string $action): bool
     {
-        return true;
+        return !in_array($action, self::PROTECTED_ACTIONS, true) || $this->user->isLoggedIn();
     }
 
     /** Počet piesní načítaných naraz (prvá strana aj každé „Načítaj ďalšie“). */
@@ -79,6 +83,8 @@ class SongController extends BaseController
                 'tonality' => $song->getTonality(),
                 'genre' => $song->getGenre(),
                 'author' => $song->getAuthor(),
+                // JavaScript podľa tohto príznaku zobrazí tlačidlá Upraviť a Zmazať (server aj tak kontroluje vlastníctvo)
+                'canEdit' => $song->isOwnedBy($this->user),
                 'detailUrl' => $this->url('song.detail', ['id' => $song->getId()]),
                 'editUrl' => $this->url('song.edit', ['id' => $song->getId()]),
             ];
@@ -111,7 +117,7 @@ class SongController extends BaseController
     /** Formulár na úpravu existujúcej piesne (Update). */
     public function edit(Request $request): Response
     {
-        return $this->formView($this->getSongOr404((int)$request->value('id')), [], $this->getFrom($request));
+        return $this->formView($this->getOwnSongOr403((int)$request->value('id')), [], $this->getFrom($request));
     }
 
     /** Spracovanie formulára: uloží novú pieseň, alebo upraví existujúcu. */
@@ -123,11 +129,15 @@ class SongController extends BaseController
 
         // id > 0 znamená úpravu existujúcej piesne, inak vytvárame novú
         $id = (int)$request->post('id');
-        $song = $id > 0 ? $this->getSongOr404($id) : new Song();
+        $song = $id > 0 ? $this->getOwnSongOr403($id) : new Song();
         $song->setTitle(trim((string)$request->post('title')));
         $song->setTonality(trim((string)$request->post('tonality')));
         $song->setGenre(trim((string)$request->post('genre')));
-        $song->setAuthor(trim((string)$request->post('author')));
+        if ($id === 0) {
+            // nová pieseň patrí prihlásenému používateľovi (vlastník sa z formulára nikdy nebere)
+            $song->setUserId($this->user->getId());
+            $song->setAuthor($this->user->getName());
+        }
 
         $errors = $this->validate($song);
         if (count($errors) > 0) {
@@ -148,7 +158,7 @@ class SongController extends BaseController
         if (!$request->isPost()) {
             throw new HttpException(405);
         }
-        $this->getSongOr404((int)$request->post('id'))->delete();
+        $this->getOwnSongOr403((int)$request->post('id'))->delete();
         return $this->redirect($this->url('song.index'));
     }
 
@@ -168,6 +178,16 @@ class SongController extends BaseController
     private function getFrom(Request $request): string
     {
         return $request->value('from') === 'detail' ? 'detail' : 'index';
+    }
+
+    /** Pieseň, ktorú smie aktuálny používateľ meniť (len vlastná), inak chyba 403. */
+    private function getOwnSongOr403(int $id): Song
+    {
+        $song = $this->getSongOr404($id);
+        if (!$song->isOwnedBy($this->user)) {
+            throw new HttpException(403);
+        }
+        return $song;
     }
 
     private function getSongOr404(int $id): Song
@@ -193,11 +213,6 @@ class SongController extends BaseController
         }
         if (!in_array($song->getGenre(), Song::GENRES, true)) {
             $errors[] = 'Vyber žáner zo zoznamu.';
-        }
-        if ($song->getAuthor() === '') {
-            $errors[] = 'Pole „Pridal“ je povinné.';
-        } elseif (mb_strlen($song->getAuthor()) > 100) {
-            $errors[] = 'Pole „Pridal“ môže mať najviac 100 znakov.';
         }
         return $errors;
     }

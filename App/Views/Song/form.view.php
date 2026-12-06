@@ -47,10 +47,6 @@
                 <?php endforeach ?>
             </select>
         </div>
-        <div class="field">
-            <label for="author">Pridal</label>
-            <input id="author" name="author" type="text" maxlength="100" required value="<?= e($song->getAuthor()) ?>">
-        </div>
         <div class="form-actions">
             <button class="btn btn-primary" type="submit">Uložiť</button>
             <a class="btn" href="<?= $from === 'detail' && $song->getId() ? $link->url('song.detail', ['id' => $song->getId()]) : $link->url('song.index') ?>">Späť</a>
