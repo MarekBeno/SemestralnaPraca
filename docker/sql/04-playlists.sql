@@ -13,12 +13,14 @@ CREATE TABLE `playlists`
 ) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 -- UNIQUE zabezpečí, že tá istá pieseň nebude v zozname dvakrát
+-- `isExcluded`: 1 = pieseň je dočasne vyradená z náhodného výberu (napr. už sa hrala)
 CREATE TABLE `playlist_songs`
 (
     `id`         INT AUTO_INCREMENT PRIMARY KEY,
     `playlistId` INT      NOT NULL,
     `songId`     INT      NOT NULL,
     `addedAt`    DATETIME NOT NULL,
+    `isExcluded` TINYINT  NOT NULL DEFAULT 0,
     UNIQUE KEY `uq_playlist_song` (`playlistId`, `songId`),
     CONSTRAINT `fk_playlist_songs_playlist` FOREIGN KEY (`playlistId`) REFERENCES `playlists` (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_playlist_songs_song` FOREIGN KEY (`songId`) REFERENCES `songs` (`id`) ON DELETE CASCADE

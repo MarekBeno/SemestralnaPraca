@@ -49,6 +49,24 @@ class Playlist extends Model
         ));
     }
 
+    /**
+     * Náhodne vyberie pieseň zo zoznamu. Vyradené piesne sa preskočia, prázdny žáner alebo tónina znamená ľubovoľný.
+     */
+    public function pickRandom(AppUser $user, string $genre, string $tonality): ?Song
+    {
+        $songs = [];
+        foreach ($this->getItems($user) as $item) {
+            $song = $item->getSong();
+            if (!$item->isExcluded()
+                && ($genre === '' || $song->getGenre() === $genre)
+                && ($tonality === '' || $song->getTonality() === $tonality)
+            ) {
+                $songs[] = $song;
+            }
+        }
+        return count($songs) > 0 ? $songs[random_int(0, count($songs) - 1)] : null;
+    }
+
     public function getId(): ?int
     {
         return $this->id;

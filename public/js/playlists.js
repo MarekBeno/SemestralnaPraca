@@ -1,5 +1,6 @@
 /**
- * Zoznamy piesní: pridanie piesne z jej detailu a odobratie zo zoznamu na pozadí (server vracia JSON).
+ * Zoznamy piesní: pridanie piesne z jej detailu na pozadí (server vracia JSON),
+ * náhodný výber, vyradenie a odobratie piesne (server vracia stránku, z ktorej sa vymení obsah zoznamu).
  * Bez JavaScriptu sa formuláre odošlú bežne a server presmeruje na zoznam.
  * Vytvorené s pomocou AI (Claude).
  */
@@ -42,28 +43,35 @@ class PlaylistAdder {
     }
 }
 
-/** Detail zoznamu: odobratie piesne odstráni jej riadok a prepíše počet. */
+/** Detail zoznamu: odobratie piesne, náhodný výber a vyradenie bez načítania stránky. */
 class PlaylistDetail {
     constructor(section) {
-        this.count = section.querySelector('#playlist-count');
-        this.empty = section.querySelector('#playlist-empty');
+        this.section = section;
         section.addEventListener('submit', (event) => this.onSubmit(event));
     }
 
     async onSubmit(event) {
-        const form = event.target.closest('.playlist-remove');
-        if (!form) {
-            return;
-        }
+        const form = event.target;
         event.preventDefault();
         try {
-            const data = await postForm(form);
-            form.closest('li').remove();
-            this.count.textContent = data.count;
-            this.empty.hidden = data.count > 0;
+            await this.refresh(form);
         } catch (error) {
             form.submit();
         }
+    }
+
+    /** Odošle formulár (výber, vyradenie, vrátenie, odobratie), z odpovede zoberie nový obsah zoznamu. */
+    async refresh(form) {
+        const data = new URLSearchParams(new FormData(form));
+        const response = form.method === 'get'
+            ? await fetch('?' + data)
+            : await fetch(form.action, {method: 'POST', body: data});
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const fresh = doc.getElementById('playlist');
+        if (!response.ok || !fresh) {
+            throw new Error('Zoznam sa nepodarilo načítať');
+        }
+        this.section.innerHTML = fresh.innerHTML;
     }
 }
 

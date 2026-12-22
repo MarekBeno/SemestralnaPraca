@@ -34,14 +34,24 @@ class PlaylistController extends BaseController
         ]);
     }
 
-    /** Piesne v zozname. */
+    /** Piesne v zozname a náhodný výber z nich (parameter pick, voliteľne genre a tonality). */
     public function detail(Request $request): Response
     {
         $playlist = $this->getPlaylistOr404((int)$request->value('id'));
         if (!$playlist->isVisibleTo($this->user)) {
             throw new HttpException(403);
         }
-        return $this->html(['playlist' => $playlist, 'items' => $playlist->getItems($this->user)]);
+        $genre = (string)$request->value('genre');
+        $tonality = (string)$request->value('tonality');
+        $wasPicked = $request->value('pick') === '1';
+        return $this->html([
+            'playlist' => $playlist,
+            'items' => $playlist->getItems($this->user),
+            'genre' => $genre,
+            'tonality' => $tonality,
+            'wasPicked' => $wasPicked,
+            'picked' => $wasPicked ? $playlist->pickRandom($this->user, $genre, $tonality) : null,
+        ]);
     }
 
     /** Prázdny formulár na nový zoznam. */
@@ -117,6 +127,37 @@ class PlaylistController extends BaseController
         $playlist = $this->getOwnPlaylistOr403((int)$request->post('playlistId'));
         PlaylistSong::find($playlist->getId(), (int)$request->post('songId'))?->delete();
         return $this->respond($request, $playlist);
+    }
+
+    /** Dočasne vyradí pieseň z náhodného výberu, alebo ju doň vráti (parameter excluded). */
+    public function exclude(Request $request): Response
+    {
+        $this->requirePost($request);
+        $playlist = $this->getOwnPlaylistOr403((int)$request->post('playlistId'));
+        $item = PlaylistSong::find($playlist->getId(), (int)$request->post('songId'));
+        if ($item === null) {
+            throw new HttpException(404);
+        }
+        $item->setIsExcluded($request->post('excluded') === '1');
+        $item->save();
+        // zvolený žáner a tónina ostanú vybrané, aby sa dalo hneď vyberať ďalej
+        return $this->redirect($this->url('playlist.detail', [
+            'id' => $playlist->getId(),
+            'genre' => (string)$request->post('genre'),
+            'tonality' => (string)$request->post('tonality'),
+        ]));
+    }
+
+    /** Vráti do náhodného výberu všetky vyradené piesne zoznamu. */
+    public function restore(Request $request): Response
+    {
+        $this->requirePost($request);
+        $playlist = $this->getOwnPlaylistOr403((int)$request->post('playlistId'));
+        foreach (PlaylistSong::getAll('`playlistId` = ? AND `isExcluded` = 1', [$playlist->getId()]) as $item) {
+            $item->setIsExcluded(false);
+            $item->save();
+        }
+        return $this->redirect($this->url('playlist.detail', ['id' => $playlist->getId()]));
     }
 
     private function respond(Request $request, Playlist $playlist): Response
