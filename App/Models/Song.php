@@ -10,6 +10,8 @@ use Framework\Core\Model;
  */
 class Song extends Model
 {
+    use OwnedByUser;
+
     /** Povolené tóniny pre výber vo formulári (po skupinách dur a mol). */
     public const TONALITIES = [
         'Dur' => ['C dur', 'Cis dur', 'Des dur', 'D dur', 'Es dur', 'E dur', 'F dur', 'Fis dur',
@@ -31,12 +33,6 @@ class Song extends Model
     protected ?int $userId = null;
     /** 1 = verejná pieseň (vidí ju každý), 0 = súkromná (vidí ju len vlastník). */
     protected ?int $isPublic = 1;
-
-    /** Je pieseň vlastníctvom daného používateľa? Neprihlásený nie je vlastníkom ničoho. */
-    public function isOwnedBy(AppUser $user): bool
-    {
-        return $user->isLoggedIn() && $this->userId === $user->getId();
-    }
 
     /** Smie používateľ pieseň vidieť? Verejnú každý, súkromnú iba vlastník. */
     public function isVisibleTo(AppUser $user): bool

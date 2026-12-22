@@ -64,7 +64,7 @@ class SheetController extends BaseController
         return new FileResponse($path, $song->getTitle() . '.zip', 'application/zip', true, true);
     }
 
-    /** Zmazanie súboru s notami, povolené len metódou POST a len vlastníkovi piesne. */
+    /** Zmazanie súboru s notami, povolené len metódou POST vlastníkovi piesne alebo administrátorovi. */
     public function delete(Request $request): Response
     {
         if (!$request->isPost()) {
@@ -74,10 +74,15 @@ class SheetController extends BaseController
         if ($sheet === null) {
             throw new HttpException(404);
         }
-        if (!$sheet->getSong()->isOwnedBy($this->user)) {
+        $song = $sheet->getSong();
+        if (!$song->canBeDeletedBy($this->user)) {
             throw new HttpException(403);
         }
         $sheet->delete();
+        // administrátor cudziu pieseň neupravuje, noty maže z jej detailu
+        if (!$song->isOwnedBy($this->user)) {
+            return $this->redirect($this->url('song.detail', ['id' => $song->getId()]));
+        }
         $from = $request->post('from') === 'detail' ? 'detail' : 'index';
         return $this->redirect($this->url('song.edit', ['id' => $sheet->getSongId(), 'from' => $from]));
     }

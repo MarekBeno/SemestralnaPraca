@@ -72,6 +72,8 @@
                         <?php endif ?>
                         <?php if ($song->isOwnedBy($user)) : ?>
                             <a class="btn btn-sm" href="<?= $link->url('song.edit', ['id' => $song->getId()]) ?>">Upraviť</a>
+                        <?php endif ?>
+                        <?php if ($song->canBeDeletedBy($user)) : ?>
                             <form class="inline-form" method="post" action="<?= $link->url('song.delete') ?>">
                                 <input type="hidden" name="id" value="<?= $song->getId() ?>">
                                 <button class="btn btn-sm" type="submit">Zmazať</button>

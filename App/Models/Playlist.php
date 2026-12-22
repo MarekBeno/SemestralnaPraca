@@ -12,18 +12,14 @@ use Framework\Core\Model;
  */
 class Playlist extends Model
 {
+    use OwnedByUser;
+
     protected ?int $id = null;
     protected ?string $name = null;
     /** 1 = verejný zoznam (vidí ho každý), 0 = súkromný (vidí ho len vlastník). */
     protected ?int $isPublic = 0;
     /** Vlastník zoznamu (cudzí kľúč na users.id). */
     protected ?int $userId = null;
-
-    /** Patrí zoznam danému používateľovi? Len vlastné zoznamy možno meniť. */
-    public function isOwnedBy(AppUser $user): bool
-    {
-        return $user->isLoggedIn() && $this->userId === $user->getId();
-    }
 
     /** Smie používateľ zoznam vidieť? Verejný každý, súkromný iba vlastník. */
     public function isVisibleTo(AppUser $user): bool

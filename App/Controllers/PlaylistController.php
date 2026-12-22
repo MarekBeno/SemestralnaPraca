@@ -92,7 +92,11 @@ class PlaylistController extends BaseController
     public function delete(Request $request): Response
     {
         $this->requirePost($request);
-        $this->getOwnPlaylistOr403((int)$request->post('id'))->delete();
+        $playlist = $this->getPlaylistOr404((int)$request->post('id'));
+        if (!$playlist->canBeDeletedBy($this->user)) {
+            throw new HttpException(403);
+        }
+        $playlist->delete();
         return $this->redirect($this->url('playlist.index'));
     }
 

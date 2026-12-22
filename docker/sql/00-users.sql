@@ -8,7 +8,8 @@ CREATE TABLE `users`
     `id`           INT AUTO_INCREMENT PRIMARY KEY,
     `username`     VARCHAR(30)  NOT NULL UNIQUE,
     `passwordHash` VARCHAR(255) NOT NULL,
-    `role`         VARCHAR(20)  NOT NULL DEFAULT 'user'
+    `role`         VARCHAR(20)  NOT NULL DEFAULT 'user',
+    `isBlocked`    TINYINT      NOT NULL DEFAULT 0
 ) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 -- testovacie účty (heslo všetkých je: heslo123)

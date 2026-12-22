@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Framework\Auth\AppUser;
 use Framework\Core\Model;
 
 /**
@@ -11,6 +10,8 @@ use Framework\Core\Model;
  */
 class Comment extends Model
 {
+    use OwnedByUser;
+
     protected ?int $id = null;
     protected ?int $songId = null;
     protected ?string $author = null;
@@ -23,12 +24,6 @@ class Comment extends Model
     public function getSong(): ?Song
     {
         return $this->getOneRelated(Song::class);
-    }
-
-    /** Patrí komentár danému používateľovi? Len vlastné komentáre možno upraviť a zmazať. */
-    public function isOwnedBy(AppUser $user): bool
-    {
-        return $user->isLoggedIn() && $this->userId === $user->getId();
     }
 
     public function getUserId(): ?int

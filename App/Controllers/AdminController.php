@@ -2,7 +2,10 @@
 
 namespace App\Controllers;
 
+use App\Models\Comment;
+use App\Models\User;
 use Framework\Core\BaseController;
+use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 
@@ -16,6 +19,9 @@ use Framework\Http\Responses\Response;
  */
 class AdminController extends BaseController
 {
+    /** Počet najnovších komentárov v prehľade. */
+    private const COMMENTS_LIMIT = 10;
+
     /**
      * Authorizes actions in this controller.
      *
@@ -34,11 +40,54 @@ class AdminController extends BaseController
      * Displays the index page of the admin panel.
      *
      * This action requires authorization. It returns an HTML response for the admin dashboard or main page.
+     * Zobrazuje používateľov a najnovšie komentáre.
      *
      * @return Response Returns a response object containing the rendered HTML.
      */
     public function index(Request $request): Response
     {
-        return $this->html();
+        return $this->html([
+            'users' => User::getAll(orderBy: '`username` asc'),
+            // súkromné piesne administrátor nevidí, preto ani komentáre pri nich
+            'comments' => Comment::getAll(
+                '`songId` IN (SELECT `id` FROM `songs` WHERE `isPublic` = 1)',
+                orderBy: '`id` desc',
+                limit: self::COMMENTS_LIMIT
+            ),
+            // účet, pri ktorom sa zobrazí otázka na potvrdenie zmazania (parameter confirmDelete)
+            'deleteId' => (int)$request->value('confirmDelete'),
+        ]);
+    }
+
+    /** Zablokuje alebo odblokuje účet (parameter blocked), povolené len metódou POST. */
+    public function block(Request $request): Response
+    {
+        $user = $this->getManagedUser($request);
+        $user->setIsBlocked($request->post('blocked') === '1');
+        $user->save();
+        return $this->redirect($this->url('admin.index'));
+    }
+
+    /** Zmaže účet so všetkým jeho obsahom, povolené len metódou POST. */
+    public function delete(Request $request): Response
+    {
+        $this->getManagedUser($request)->delete();
+        return $this->redirect($this->url('admin.index'));
+    }
+
+    /** Účet z odoslaného formulára. Administrátorov (ani sám seba) nemožno blokovať ani zmazať. */
+    private function getManagedUser(Request $request): User
+    {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
+        $user = User::getOne((int)$request->post('id'));
+        if ($user === null) {
+            throw new HttpException(404);
+        }
+        if ($user->isAdmin()) {
+            throw new HttpException(403);
+        }
+        return $user;
     }
 }

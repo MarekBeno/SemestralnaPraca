@@ -14,12 +14,54 @@ class User extends Model
     protected ?string $username = null;
     protected ?string $passwordHash = null;
     protected ?string $role = null;
+    /** 1 = účet zablokoval administrátor, používateľ sa neprihlási. */
+    protected ?int $isBlocked = 0;
 
     /** Nájde používateľa podľa prihlasovacieho mena (dotaz s parametrom, bez rizika SQL injection). */
     public static function findByUsername(string $username): ?User
     {
         $users = self::getAll('`username` = ?', [$username], null, 1);
         return $users[0] ?? null;
+    }
+
+    /** Zmaže účet. Jeho obsah zmaže databáza (CASCADE), súbory s notami z disku treba odstrániť tu. */
+    public function delete(): void
+    {
+        $sheets = [];
+        foreach ($this->getSongs() as $song) {
+            array_push($sheets, ...$song->getSheets());
+        }
+        parent::delete();
+        foreach ($sheets as $sheet) {
+            $sheet->deleteFile();
+        }
+    }
+
+    /** @return Song[] */
+    public function getSongs(): array
+    {
+        return $this->getAllRelated(Song::class);
+    }
+
+    /** @return Comment[] */
+    public function getComments(): array
+    {
+        return $this->getAllRelated(Comment::class);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isBlocked(): bool
+    {
+        return $this->isBlocked === 1;
+    }
+
+    public function setIsBlocked(bool $isBlocked): void
+    {
+        $this->isBlocked = $isBlocked ? 1 : 0;
     }
 
     public function getId(): ?int

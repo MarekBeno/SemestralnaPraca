@@ -114,6 +114,7 @@ class SongController extends BaseController
                 'isPublic' => $song->isPublic(),
                 // JavaScript podľa tohto príznaku zobrazí tlačidlá Upraviť a Zmazať (server aj tak kontroluje vlastníctvo)
                 'canEdit' => $song->isOwnedBy($this->user),
+                'canDelete' => $song->canBeDeletedBy($this->user),
                 'detailUrl' => $this->url('song.detail', ['id' => $song->getId()]),
                 'editUrl' => $this->url('song.edit', ['id' => $song->getId()]),
                 // odkaz na stiahnutie nôt, null znamená, že pieseň žiadne nemá
@@ -212,7 +213,11 @@ class SongController extends BaseController
         if (!$request->isPost()) {
             throw new HttpException(405);
         }
-        $this->getOwnSongOr403((int)$request->post('id'))->delete();
+        $song = $this->getSongOr404((int)$request->post('id'));
+        if (!$song->canBeDeletedBy($this->user)) {
+            throw new HttpException(403);
+        }
+        $song->delete();
         return $this->redirect($this->url('song.index'));
     }
 

@@ -173,3 +173,15 @@ textarea{resize:vertical;min-height:6rem}
  .playlist-songs li{flex-wrap:wrap}
  .playlist-songs div{flex:1 0 100%}
 }
+
+/* administrácia */
+.admin-section{margin-bottom:1.5rem}
+.table-wrap{overflow-x:auto}
+.table{width:100%;border-collapse:collapse}
+.table th{text-align:left;font-size:.85rem;color:var(--muted)}
+.table th,.table td{padding:.625rem .75rem .625rem 0;border-bottom:1px solid var(--lav-l)}
+.table .actions{display:flex;justify-content:flex-end;align-items:center;gap:.5rem;white-space:nowrap}
+.table .text{overflow-wrap:anywhere;min-width:12rem}
+.table a{text-decoration:underline}
+.table a.btn{text-decoration:none}
+.sheet-moderate{margin-top:.75rem;text-align:right}

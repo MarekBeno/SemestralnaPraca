@@ -41,6 +41,10 @@ class AuthController extends BaseController
             }
             // rovnaká správa pre neexistujúce meno aj zlé heslo, aby sa nedalo zistiť, ktoré mená existujú
             $message = 'Nesprávne používateľské meno alebo heslo.';
+            // o blokovaní sa dozvie len ten, kto zadal správne heslo
+            if ($this->app->getAuthenticator()->isBlocked()) {
+                $message = 'Tento účet je zablokovaný administrátorom.';
+            }
         }
         return $this->html(['message' => $message, 'username' => $username]);
     }

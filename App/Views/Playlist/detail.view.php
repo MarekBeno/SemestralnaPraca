@@ -21,9 +21,11 @@ $excludedCount = count(array_filter($items, fn($item) => $item->isExcluded()));
 <div class="page-title">
     <h1><?= e($playlist->getName()) ?></h1>
     <span class="chip"><?= $playlist->isPublic() ? 'Verejný' : 'Súkromný' ?></span>
-    <?php if ($isOwner) : ?>
+    <?php if ($playlist->canBeDeletedBy($user)) : ?>
         <div class="actions">
-            <a class="btn" href="<?= $link->url('playlist.edit', ['id' => $playlist->getId()]) ?>">Upraviť zoznam</a>
+            <?php if ($isOwner) : ?>
+                <a class="btn" href="<?= $link->url('playlist.edit', ['id' => $playlist->getId()]) ?>">Upraviť zoznam</a>
+            <?php endif ?>
             <form class="inline-form playlist-delete" method="post" action="<?= $link->url('playlist.delete') ?>">
                 <input type="hidden" name="id" value="<?= $playlist->getId() ?>">
                 <button class="btn" type="submit">Zmazať zoznam</button>

@@ -66,9 +66,12 @@ class SongCardRenderer {
         if (song.sheetsUrl) {
             actions.append(this.renderDownload(song));
         }
-        // Upraviť a Zmazať vidí len vlastník piesne (server to kontroluje aj pri samotnej akcii)
+        // Upraviť vidí len vlastník piesne, Zmazať aj administrátor (server to kontroluje aj pri samotnej akcii)
         if (song.canEdit) {
-            actions.append(edit, this.renderDeleteForm(song));
+            actions.append(edit);
+        }
+        if (song.canDelete) {
+            actions.append(this.renderDeleteForm(song));
         }
         body.append(this.create('p', 'meta', 'Pridal: ' + song.author + (song.isPublic ? '' : ' • Súkromná')), actions);
 

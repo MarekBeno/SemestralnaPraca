@@ -62,7 +62,10 @@ class CommentController extends BaseController
         if (!$request->isPost()) {
             throw new HttpException(405);
         }
-        $comment = $this->getOwnComment((int)$request->post('id'));
+        $comment = $this->getCommentOr404((int)$request->post('id'));
+        if (!$comment->canBeDeletedBy($this->user)) {
+            throw new HttpException(403);
+        }
         $songId = $comment->getSongId();
         $comment->delete();
         return $this->redirectBack($songId);
