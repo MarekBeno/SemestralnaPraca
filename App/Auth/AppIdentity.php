@@ -30,4 +30,10 @@ class AppIdentity implements IIdentity
     {
         return $this->role;
     }
+
+    /** Má používateľ rolu administrátora? */
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
 }

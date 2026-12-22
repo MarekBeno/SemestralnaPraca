@@ -20,7 +20,8 @@ class SongController extends BaseController
     /** Neprihlásený používateľ sa pri chránenej akcii presmeruje na prihlásenie (rieši framework). */
     public function authorize(Request $request, string $action): bool
     {
-        return !in_array($action, self::PROTECTED_ACTIONS, true) || $this->user->isLoggedIn();
+        // PHP nerozlišuje veľkosť písmen v názvoch metód, preto sa porovnáva malými
+        return !in_array(strtolower($action), self::PROTECTED_ACTIONS, true) || $this->user->isLoggedIn();
     }
 
     /** Počet piesní načítaných naraz (prvá strana aj každé „Načítaj ďalšie“). */

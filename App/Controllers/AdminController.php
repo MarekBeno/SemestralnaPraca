@@ -19,15 +19,15 @@ class AdminController extends BaseController
     /**
      * Authorizes actions in this controller.
      *
-     * This method checks if the user is logged in, allowing or denying access to specific actions based
-     * on the authentication state.
+     * Admin časť je prístupná iba používateľovi s rolou admin. Neprihláseného framework presmeruje na prihlásenie,
+     * prihlásený používateľ bez tejto roly dostane chybu 403.
      *
      * @param string $action The name of the action to authorize.
-     * @return bool Returns true if the user is logged in; false otherwise.
+     * @return bool Returns true if the user is an admin; false otherwise.
      */
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn();
+        return $this->user->isLoggedIn() && $this->user->isAdmin();
     }
 
     /**

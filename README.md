@@ -9,6 +9,20 @@ MusicList je webová aplikácia pre hudobníkov, ktorí chcú prehľadne spravov
 
 Súčasťou aplikácie je aj komunitná časť. Používatelia môžu svoje piesne a zoznamy zverejniť, ostatní si ich môžu prezerať, sťahovať noty a komentovať ich. Aplikácia je určená hudobníkom, kapelám a hudobným skupinám.
 
+## Spustenie a testovacie účty
+
+V priečinku `docker/` spusti `docker compose up -d`. Aplikácia beží na http://localhost/, Adminer na http://localhost:8081/. Pri prvom spustení sa automaticky importujú ukážkové dáta vrátane týchto účtov:
+
+| Používateľské meno | Heslo | Rola |
+|---|---|---|
+| admin | heslo123 | admin |
+| marek | heslo123 | používateľ |
+| eva | heslo123 | používateľ |
+| jan | heslo123 | používateľ |
+| tester | heslo123 | používateľ |
+
+Návštevník účet nepotrebuje. Ak databáza už existovala pred zmenou SQL súborov, treba ju vytvoriť nanovo: `docker compose down -v` a `docker compose up -d` (zmaže uložené dáta).
+
 ## Role v projekte
 Návštevník - môže prezerať verejné piesne a verejné zoznamy, filtrovať a vyhľadávať v nich a sťahovať verejne dostupné noty. Nemôže vytvárať obsah ani komentovať. Môže sa zaregistrovať alebo prihlásiť.
 

@@ -20,7 +20,8 @@ class CommentController extends BaseController
 
     public function authorize(Request $request, string $action): bool
     {
-        return !in_array($action, self::PROTECTED_ACTIONS, true) || $this->user->isLoggedIn();
+        // PHP nerozlišuje veľkosť písmen v názvoch metód, preto sa porovnáva malými
+        return !in_array(strtolower($action), self::PROTECTED_ACTIONS, true) || $this->user->isLoggedIn();
     }
 
     /** Samostatný zoznam komentárov neexistuje, komentáre sú na detaile piesne. */

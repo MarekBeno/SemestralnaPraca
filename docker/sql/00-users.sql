@@ -16,4 +16,5 @@ INSERT INTO `users` (`username`, `passwordHash`, `role`)
 VALUES ('marek', '$2y$10$IoDOFTcFsJwhv1Np/FAgG.YW1rGid2HtPY4r6aayeQc4PrDo0jLG6', 'user'),
        ('eva', '$2y$10$IoDOFTcFsJwhv1Np/FAgG.YW1rGid2HtPY4r6aayeQc4PrDo0jLG6', 'user'),
        ('jan', '$2y$10$IoDOFTcFsJwhv1Np/FAgG.YW1rGid2HtPY4r6aayeQc4PrDo0jLG6', 'user'),
-       ('tester', '$2y$10$IoDOFTcFsJwhv1Np/FAgG.YW1rGid2HtPY4r6aayeQc4PrDo0jLG6', 'user');
+       ('tester', '$2y$10$IoDOFTcFsJwhv1Np/FAgG.YW1rGid2HtPY4r6aayeQc4PrDo0jLG6', 'user'),
+       ('admin', '$2y$10$IoDOFTcFsJwhv1Np/FAgG.YW1rGid2HtPY4r6aayeQc4PrDo0jLG6', 'admin');
