@@ -185,3 +185,5 @@ textarea{resize:vertical;min-height:6rem}
 .table a{text-decoration:underline}
 .table a.btn{text-decoration:none}
 .sheet-moderate{margin-top:.75rem;text-align:right}
+.genre-form{display:flex;gap:.5rem;align-items:center}
+.genre-form input[type=text]{flex:1;min-width:5.5rem;max-width:20rem}

@@ -10,6 +10,10 @@ $current = strtolower($_GET['c'] ?? 'home');
 if ($current === 'song' && strtolower($_GET['a'] ?? '') === 'mine') {
     $current = 'mine';
 }
+// správa žánrov patrí v menu pod Admin
+if ($current === 'genre') {
+    $current = 'admin';
+}
 $active = fn(string $controller) => $current === $controller ? ' aria-current="page"' : '';
 ?>
 <!DOCTYPE html>

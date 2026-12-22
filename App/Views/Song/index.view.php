@@ -5,7 +5,7 @@
 /** @var bool $mine */
 /** @var int $pageSize */
 /** @var array $tonalities */
-/** @var array $genres */
+/** @var \App\Models\Genre[] $genres */
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \Framework\Auth\AppUser $user */
 ?>
@@ -40,7 +40,7 @@
         <select name="genre" aria-label="Typ / Žáner">
             <option value="">Typ / Žáner</option>
             <?php foreach ($genres as $genre) : ?>
-                <option value="<?= e($genre) ?>"><?= e($genre) ?></option>
+                <option value="<?= $genre->getId() ?>"><?= e($genre->getName()) ?></option>
             <?php endforeach ?>
         </select>
         <select name="sort" aria-label="Triedenie">

@@ -20,14 +20,11 @@ class Song extends Model
             'g mol', 'gis mol', 'as mol', 'a mol', 'b mol', 'h mol'],
     ];
 
-    /** Povolené žánre pre výber vo formulári. */
-    public const GENRES = ['Ľudová', 'Valčík', 'Polka', 'Čardáš', 'Marš', 'Tango', 'Pop', 'Rock',
-        'Jazz', 'Klasika', 'Hymna', 'Folk', 'Iné'];
-
     protected ?int $id = null;
     protected ?string $title = null;
     protected ?string $tonality = null;
-    protected ?string $genre = null;
+    /** Žáner piesne (cudzí kľúč na genres.id). */
+    protected ?int $genreId = null;
     protected ?string $author = null;
     /** Vlastník piesne (cudzí kľúč na users.id). */
     protected ?int $userId = null;
@@ -104,14 +101,20 @@ class Song extends Model
         $this->tonality = $tonality;
     }
 
+    /** Názov žánru (ORM načíta záznam podľa cudzieho kľúča genreId). */
     public function getGenre(): ?string
     {
-        return $this->genre;
+        return $this->getOneRelated(Genre::class)?->getName();
     }
 
-    public function setGenre(string $genre): void
+    public function getGenreId(): ?int
     {
-        $this->genre = $genre;
+        return $this->genreId;
+    }
+
+    public function setGenreId(int $genreId): void
+    {
+        $this->genreId = $genreId;
     }
 
     public function getAuthor(): ?string

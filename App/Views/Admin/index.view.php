@@ -8,6 +8,9 @@
 ?>
 <div class="page-title">
     <h1>Administrácia</h1>
+    <div class="actions">
+        <a class="btn" href="<?= $link->url('genre.index') ?>">Spravovať žánre</a>
+    </div>
 </div>
 
 <div id="admin">

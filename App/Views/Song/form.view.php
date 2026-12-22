@@ -4,7 +4,7 @@
 /** @var \App\Models\Sheet[] $sheets */
 /** @var string[] $errors */
 /** @var array<string, string[]> $tonalities */
-/** @var string[] $genres */
+/** @var \App\Models\Genre[] $genres */
 /** @var string $from */
 /** @var \Framework\Support\LinkGenerator $link */
 ?>
@@ -42,9 +42,9 @@
         <div class="field">
             <label for="genre">Typ / Žáner</label>
             <select id="genre" name="genre" required>
-                <option value="" disabled <?= $song->getGenre() ? '' : 'selected' ?>>Vyber žáner</option>
+                <option value="" disabled <?= $song->getGenreId() ? '' : 'selected' ?>>Vyber žáner</option>
                 <?php foreach ($genres as $genre) : ?>
-                    <option value="<?= e($genre) ?>" <?= $song->getGenre() === $genre ? 'selected' : '' ?>><?= e($genre) ?></option>
+                    <option value="<?= $genre->getId() ?>" <?= $song->getGenreId() === $genre->getId() ? 'selected' : '' ?>><?= e($genre->getName()) ?></option>
                 <?php endforeach ?>
             </select>
         </div>

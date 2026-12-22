@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Http\SheetUpload;
 use App\Models\Comment;
+use App\Models\Genre;
 use App\Models\Playlist;
 use App\Models\PlaylistSong;
 use App\Models\Song;
@@ -60,7 +61,7 @@ class SongController extends BaseController
             'mine' => $mine,
             'pageSize' => self::PAGE_SIZE,
             'tonalities' => Song::TONALITIES,
-            'genres' => Song::GENRES,
+            'genres' => Genre::getAll(orderBy: '`name` asc'),
         ], 'index');
     }
 
@@ -91,8 +92,9 @@ class SongController extends BaseController
             $where[] = '(`title` LIKE ? OR `author` LIKE ?)';
             array_push($params, $like, $like);
         }
-        foreach (['tonality', 'genre'] as $column) {
-            $value = trim((string)$request->value($column));
+        // pole formulára => stĺpec tabuľky
+        foreach (['tonality' => 'tonality', 'genre' => 'genreId'] as $field => $column) {
+            $value = trim((string)$request->value($field));
             if ($value !== '') {
                 $where[] = "`$column` = ?";
                 $params[] = $value;
@@ -183,7 +185,7 @@ class SongController extends BaseController
         $song = $id > 0 ? $this->getOwnSongOr403($id) : new Song();
         $song->setTitle(trim((string)$request->post('title')));
         $song->setTonality(trim((string)$request->post('tonality')));
-        $song->setGenre(trim((string)$request->post('genre')));
+        $song->setGenreId((int)$request->post('genre'));
         $song->setIsPublic($request->post('isPublic') === '1');
         if ($id === 0) {
             // nová pieseň patrí prihlásenému používateľovi (vlastník sa z formulára nikdy nebere)
@@ -230,7 +232,7 @@ class SongController extends BaseController
             'errors' => $errors,
             'from' => $from,
             'tonalities' => Song::TONALITIES,
-            'genres' => Song::GENRES,
+            'genres' => Genre::getAll(orderBy: '`name` asc'),
         ], 'form');
     }
 
@@ -267,11 +269,11 @@ class SongController extends BaseController
         } elseif (mb_strlen($song->getTitle()) > 100) {
             $errors[] = 'Pole „Názov“ môže mať najviac 100 znakov.';
         }
-        // tónina a žáner musia byť z povolených hodnôt (formulár ich ponúka vo výbere)
+        // tónina musí byť z povolených hodnôt a žáner musí existovať v databáze (formulár ich ponúka vo výbere)
         if (!in_array($song->getTonality(), array_merge(...array_values(Song::TONALITIES)), true)) {
             $errors[] = 'Vyber tóninu zo zoznamu.';
         }
-        if (!in_array($song->getGenre(), Song::GENRES, true)) {
+        if (Genre::getOne($song->getGenreId()) === null) {
             $errors[] = 'Vyber žáner zo zoznamu.';
         }
         return $errors;
