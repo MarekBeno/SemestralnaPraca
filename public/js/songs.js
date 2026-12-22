@@ -62,7 +62,10 @@ class SongCardRenderer {
         const actions = this.create('div', 'card-actions');
         const edit = this.create('a', 'btn btn-sm', 'Upraviť');
         edit.href = song.editUrl;
-        actions.append(this.renderDownload(song));
+        // ikonu na stiahnutie má iba pieseň, ku ktorej sú nahrané noty
+        if (song.sheetsUrl) {
+            actions.append(this.renderDownload(song));
+        }
         // Upraviť a Zmazať vidí len vlastník piesne (server to kontroluje aj pri samotnej akcii)
         if (song.canEdit) {
             actions.append(edit, this.renderDeleteForm(song));
@@ -75,7 +78,7 @@ class SongCardRenderer {
 
     renderDownload(song) {
         const link = this.create('a', 'icon-btn');
-        link.href = '#';
+        link.href = song.sheetsUrl;
         link.setAttribute('aria-label', 'Stiahnuť noty – ' + song.title);
         link.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
         return link;

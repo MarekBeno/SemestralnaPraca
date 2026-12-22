@@ -36,6 +36,25 @@ class Song extends Model
         return $user->isLoggedIn() && $this->userId === $user->getId();
     }
 
+    /**
+     * Noty tejto piesne (vzťah 1:N cez cudzí kľúč songId).
+     * @return Sheet[]
+     */
+    public function getSheets(): array
+    {
+        return $this->getAllRelated(Sheet::class);
+    }
+
+    /** Zmaže pieseň. Záznamy o notách zmaže databáza (CASCADE), súbory z disku treba odstrániť tu. */
+    public function delete(): void
+    {
+        $sheets = $this->getSheets();
+        parent::delete();
+        foreach ($sheets as $sheet) {
+            $sheet->deleteFile();
+        }
+    }
+
     public function getUserId(): ?int
     {
         return $this->userId;

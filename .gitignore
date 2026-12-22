@@ -1,0 +1,3 @@
+# nahrané noty nepatria do gitu, okrem ukážkových
+/uploads/*
+!/uploads/ukazka-*.png

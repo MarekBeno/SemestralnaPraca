@@ -1,6 +1,7 @@
 <?php
 
 /** @var \App\Models\Song $song */
+/** @var \App\Models\Sheet[] $sheets */
 /** @var string[] $errors */
 /** @var array<string, string[]> $tonalities */
 /** @var string[] $genres */
@@ -18,7 +19,7 @@
         </div>
     <?php endif ?>
 
-    <form method="post" action="<?= $link->url('song.save') ?>">
+    <form method="post" action="<?= $link->url('song.save') ?>" enctype="multipart/form-data" id="song-form">
         <input type="hidden" name="id" value="<?= $song->getId() ?>">
         <input type="hidden" name="from" value="<?= e($from) ?>">
         <div class="field">
@@ -47,9 +48,36 @@
                 <?php endforeach ?>
             </select>
         </div>
+        <div class="field" id="sheet-field"
+             data-max-size="<?= \App\Models\Sheet::MAX_SIZE ?>"
+             data-max-files="<?= \App\Models\Sheet::MAX_FILES ?>">
+            <label for="sheet-input">Noty</label>
+            <?php if (count($sheets) > 0) : ?>
+                <ul class="sheet-list" id="sheet-saved">
+                    <?php foreach ($sheets as $sheet) : ?>
+                        <li>
+                            <img src="<?= e($link->url('sheet.show', ['id' => $sheet->getId()])) ?>" alt="">
+                            <span><?= e($sheet->getName()) ?></span>
+                            <button class="btn btn-sm" type="submit" form="delete-sheet-<?= $sheet->getId() ?>" aria-label="Zmazať <?= e($sheet->getName()) ?>">Zmazať</button>
+                        </li>
+                    <?php endforeach ?>
+                </ul>
+            <?php endif ?>
+            <input id="sheet-input" name="sheets[]" type="file" multiple accept="<?= implode(',', array_keys(\App\Models\Sheet::TYPES)) ?>">
+            <p class="meta">PNG alebo JPG, najviac <?= \App\Models\Sheet::MAX_FILES ?> súborov po <?= \App\Models\Sheet::MAX_SIZE / 1024 / 1024 ?> MB.</p>
+        </div>
         <div class="form-actions">
             <button class="btn btn-primary" type="submit">Uložiť</button>
             <a class="btn" href="<?= $from === 'detail' && $song->getId() ? $link->url('song.detail', ['id' => $song->getId()]) : $link->url('song.index') ?>">Späť</a>
         </div>
     </form>
+
+    <?php // formuláre sa nesmú vnárať, preto sú mazacie mimo hlavného a tlačidlá na ne odkazujú atribútom form ?>
+    <?php foreach ($sheets as $sheet) : ?>
+        <form class="sheet-delete" id="delete-sheet-<?= $sheet->getId() ?>" method="post" action="<?= $link->url('sheet.delete') ?>">
+            <input type="hidden" name="id" value="<?= $sheet->getId() ?>">
+            <input type="hidden" name="from" value="<?= e($from) ?>">
+        </form>
+    <?php endforeach ?>
 </section>
+<script src="<?= $link->asset('js/sheets.js') ?>"></script>

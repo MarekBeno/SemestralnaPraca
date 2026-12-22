@@ -2,6 +2,8 @@
 
 /** @var \App\Models\Song $song */
 /** @var \App\Models\Comment[] $comments */
+/** @var \App\Models\Sheet[] $sheets */
+/** @var int $page */
 /** @var int $editId */
 /** @var int $deleteId */
 /** @var \Framework\Support\LinkGenerator $link */
@@ -22,13 +24,22 @@
 </div>
 
 <div class="detail-grid">
- <section class="card panel" aria-label="Noty">
-  <div class="notes-preview"><div><strong>Náhľad nôt</strong><p>obrázok</p></div></div>
-  <div class="pager">
-   <a class="btn btn-sm" href="#">Predchádzajúca</a>
-   <span>Strana 1 z 3</span>
-   <a class="btn btn-sm" href="#">Ďalšia</a>
-  </div>
+ <section class="card panel" id="sheets" aria-label="Noty">
+  <?php if (count($sheets) > 0) : ?>
+   <?php $sheetUrl = $link->url('sheet.show', ['id' => $sheets[$page - 1]->getId()]); ?>
+   <div class="notes-preview">
+    <a href="<?= e($sheetUrl) ?>" target="_blank" title="Zväčšiť noty"><img src="<?= e($sheetUrl) ?>" alt="Noty – <?= e($song->getTitle()) ?>, strana <?= $page ?>"></a>
+   </div>
+  <?php else : ?>
+   <div class="notes-preview"><div><strong>Bez nôt</strong><p>K tejto piesni zatiaľ nie sú nahrané noty.</p></div></div>
+  <?php endif ?>
+  <?php if (count($sheets) > 1) : ?>
+   <div class="pager">
+    <a class="btn btn-sm<?= $page > 1 ? '' : ' disabled' ?>" <?= $page > 1 ? 'href="' . e($link->url('song.detail', ['id' => $song->getId(), 'page' => $page - 1])) . '"' : 'aria-disabled="true"' ?>>Predchádzajúca</a>
+    <span aria-live="polite">Strana <?= $page ?> z <?= count($sheets) ?></span>
+    <a class="btn btn-sm<?= $page < count($sheets) ? '' : ' disabled' ?>" <?= $page < count($sheets) ? 'href="' . e($link->url('song.detail', ['id' => $song->getId(), 'page' => $page + 1])) . '"' : 'aria-disabled="true"' ?>>Ďalšia</a>
+   </div>
+  <?php endif ?>
  </section>
 
  <aside class="card panel" aria-label="Informácie o piesni">
@@ -40,7 +51,9 @@
    
   </dl>
   <div class="info-actions">
-   <a class="btn btn-primary btn-block" href="#">Stiahnuť noty</a>
+   <?php if (count($sheets) > 0) : ?>
+    <a class="btn btn-primary btn-block" href="<?= $link->url('sheet.download', ['songId' => $song->getId()]) ?>">Stiahnuť noty</a>
+   <?php endif ?>
    <select aria-label="Vybrať zoznam"><option>Vybrať zoznam</option><option>Svadba 2026</option></select>
    <button class="btn btn-block" type="button">Pridať do zoznamu</button>
   </div>
@@ -108,3 +121,4 @@
  </ul>
 </section>
 <script src="<?= $link->asset('js/comments.js') ?>"></script>
+<script src="<?= $link->asset('js/sheets.js') ?>"></script>

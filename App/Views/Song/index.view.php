@@ -64,9 +64,11 @@
                 <div class="song-body">
                     <p class="meta">Pridal: <?= e($song->getAuthor()) ?></p>
                     <div class="card-actions">
-                        <a class="icon-btn" href="#" aria-label="Stiahnuť noty – <?= e($song->getTitle()) ?>">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
-                        </a>
+                        <?php if (count($song->getSheets()) > 0) : ?>
+                            <a class="icon-btn" href="<?= $link->url('sheet.download', ['songId' => $song->getId()]) ?>" aria-label="Stiahnuť noty – <?= e($song->getTitle()) ?>">
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+                            </a>
+                        <?php endif ?>
                         <?php if ($song->isOwnedBy($user)) : ?>
                             <a class="btn btn-sm" href="<?= $link->url('song.edit', ['id' => $song->getId()]) ?>">Upraviť</a>
                             <form class="inline-form" method="post" action="<?= $link->url('song.delete') ?>">

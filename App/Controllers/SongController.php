@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Http\SheetUpload;
 use App\Models\Comment;
 use App\Models\Song;
 use Framework\Core\BaseController;
@@ -88,6 +89,9 @@ class SongController extends BaseController
                 'canEdit' => $song->isOwnedBy($this->user),
                 'detailUrl' => $this->url('song.detail', ['id' => $song->getId()]),
                 'editUrl' => $this->url('song.edit', ['id' => $song->getId()]),
+                // odkaz na stiahnutie nôt, null znamená, že pieseň žiadne nemá
+                'sheetsUrl' => count($song->getSheets()) > 0
+                    ? $this->url('sheet.download', ['songId' => $song->getId()]) : null,
             ];
         }
         return $this->json(['items' => $items, 'total' => Song::getCount($whereSql, $params)]);
@@ -99,10 +103,14 @@ class SongController extends BaseController
         $song = $this->getSongOr404((int)$request->value('id'));
         // komentáre tejto piesne (vzťah 1:N cez cudzí kľúč songId)
         $comments = Comment::getAll('`songId` = ?', [$song->getId()], '`id` desc');
+        $sheets = $song->getSheets();
         // komentár, ktorý sa práve upravuje priamo v zozname (parameter edit)
         return $this->html([
             'song' => $song,
             'comments' => $comments,
+            'sheets' => $sheets,
+            // zobrazená strana nôt (parameter page), vždy v rozsahu 1 až počet strán
+            'page' => max(1, min(count($sheets), (int)$request->value('page'))),
             'editId' => (int)$request->value('edit'),
             // komentár, pri ktorom sa zobrazí otázka na potvrdenie zmazania (parameter confirmDelete)
             'deleteId' => (int)$request->value('confirmDelete'),
@@ -127,6 +135,10 @@ class SongController extends BaseController
         if (!$request->isPost()) {
             throw new HttpException(405);
         }
+        // pri prekročení limitu post_max_size PHP zahodí celý formulár, preto by chýbali všetky polia
+        if (count($request->post()) === 0) {
+            throw new HttpException(413, 'Odoslané súbory sú spolu príliš veľké.');
+        }
 
         // id > 0 znamená úpravu existujúcej piesne, inak vytvárame novú
         $id = (int)$request->post('id');
@@ -140,12 +152,15 @@ class SongController extends BaseController
             $song->setAuthor($this->user->getName());
         }
 
-        $errors = $this->validate($song);
+        $upload = new SheetUpload('sheets');
+        $existing = $id > 0 ? count($song->getSheets()) : 0;
+        $errors = array_merge($this->validate($song), $upload->validate($existing));
         if (count($errors) > 0) {
             return $this->formView($song, $errors, $this->getFrom($request));
         }
 
         $song->save();
+        $upload->store((int)$song->getId());
         // po úprave sa vrátime tam, odkiaľ používateľ prišiel (detail alebo zoznam)
         if ($id > 0 && $this->getFrom($request) === 'detail') {
             return $this->redirect($this->url('song.detail', ['id' => $song->getId()]));
@@ -168,6 +183,7 @@ class SongController extends BaseController
     {
         return $this->html([
             'song' => $song,
+            'sheets' => $song->getId() ? $song->getSheets() : [],
             'errors' => $errors,
             'from' => $from,
             'tonalities' => Song::TONALITIES,

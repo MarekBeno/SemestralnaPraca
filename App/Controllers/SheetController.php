@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Http\FileResponse;
+use App\Models\Sheet;
+use App\Models\Song;
+use Framework\Core\BaseController;
+use Framework\Http\HttpException;
+use Framework\Http\Request;
+use Framework\Http\Responses\Response;
+
+/**
+ * Súbory s notami: zobrazenie, stiahnutie a zmazanie. Nahrávajú sa cez formulár piesne (SongController::save).
+ * Vytvorené s pomocou AI (Claude).
+ */
+class SheetController extends BaseController
+{
+    /** Zobraziť a stiahnuť noty môže každý, mazať iba prihlásený používateľ. */
+    public function authorize(Request $request, string $action): bool
+    {
+        // PHP nerozlišuje veľkosť písmen v názvoch metód, preto sa porovnáva malými
+        return strtolower($action) !== 'delete' || $this->user->isLoggedIn();
+    }
+
+    /** Samostatný zoznam nôt neexistuje, noty sú na detaile piesne. */
+    public function index(Request $request): Response
+    {
+        return $this->redirect($this->url('song.index'));
+    }
+
+    /** Obrázok s notami na zobrazenie v stránke. */
+    public function show(Request $request): Response
+    {
+        $sheet = $this->getSheetOr404((int)$request->value('id'));
+        return new FileResponse($sheet->getPath(), $sheet->getName(), $sheet->getType(), false);
+    }
+
+    /** Stiahnutie všetkých nôt piesne: jeden súbor priamo, viac súborov ako ZIP. */
+    public function download(Request $request): Response
+    {
+        $song = Song::getOne((int)$request->value('songId'));
+        // súbor, ktorý na disku chýba, sa preskočí
+        $sheets = array_values(array_filter($song?->getSheets() ?? [], fn(Sheet $sheet) => is_file($sheet->getPath())));
+        if (count($sheets) === 0) {
+            throw new HttpException(404);
+        }
+        if (count($sheets) === 1) {
+            return new FileResponse($sheets[0]->getPath(), $sheets[0]->getName(), $sheets[0]->getType(), true);
+        }
+
+        // server nemá rozšírenie zip, archív preto vytvára trieda PharData, ktorá je súčasťou PHP
+        $path = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'noty-' . bin2hex(random_bytes(8)) . '.zip';
+        $zip = new \PharData($path);
+        foreach ($sheets as $i => $sheet) {
+            $zip->addFile($sheet->getPath(), 'strana-' . ($i + 1) . '.' . Sheet::TYPES[$sheet->getType()]);
+        }
+        unset($zip);
+        return new FileResponse($path, $song->getTitle() . '.zip', 'application/zip', true, true);
+    }
+
+    /** Zmazanie súboru s notami, povolené len metódou POST a len vlastníkovi piesne. */
+    public function delete(Request $request): Response
+    {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
+        $sheet = Sheet::getOne((int)$request->post('id'));
+        if ($sheet === null) {
+            throw new HttpException(404);
+        }
+        if (!$sheet->getSong()->isOwnedBy($this->user)) {
+            throw new HttpException(403);
+        }
+        $sheet->delete();
+        $from = $request->post('from') === 'detail' ? 'detail' : 'index';
+        return $this->redirect($this->url('song.edit', ['id' => $sheet->getSongId(), 'from' => $from]));
+    }
+
+    private function getSheetOr404(int $id): Sheet
+    {
+        $sheet = Sheet::getOne($id);
+        if ($sheet === null || !is_file($sheet->getPath())) {
+            throw new HttpException(404);
+        }
+        return $sheet;
+    }
+}
