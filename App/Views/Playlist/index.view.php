@@ -31,7 +31,7 @@ if ($user->isLoggedIn()) {
                 <article class="card song-card">
                     <div class="song-thumb">
                         <h3><a class="card-link" href="<?= $link->url('playlist.detail', ['id' => $playlist->getId()]) ?>"><?= e($playlist->getName()) ?></a></h3>
-                        <p>Počet piesní: <?= count($playlist->getItems()) ?></p>
+                        <p>Počet piesní: <?= count($playlist->getItems($user)) ?></p>
                     </div>
                     <div class="song-body">
                         <?php if ($playlist->isOwnedBy($user)) : ?>

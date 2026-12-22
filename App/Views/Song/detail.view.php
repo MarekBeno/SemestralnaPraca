@@ -13,7 +13,7 @@
 ?>
 <div class="page-title">
  <h1><?= e($song->getTitle()) ?></h1>
- <span class="chip">Verejná</span>
+ <span class="chip"><?= $song->isPublic() ? 'Verejná' : 'Súkromná' ?></span>
  <?php if ($song->isOwnedBy($user)) : ?>
  <div class="actions">
   <a class="btn" href="<?= $link->url('song.edit', ['id' => $song->getId(), 'from' => 'detail']) ?>">Upraviť pieseň</a>

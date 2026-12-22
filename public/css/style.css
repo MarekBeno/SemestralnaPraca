@@ -93,6 +93,9 @@ textarea{resize:vertical;min-height:6rem}
 
 /* responzivita */
 @media (max-width:900px){
+ .header-inner{gap:1rem}
+ .main-nav ul{gap:.25rem 1rem;flex-wrap:wrap}
+ .main-nav a{white-space:nowrap}
  .song-grid{grid-template-columns:repeat(2,1fr)}
  .detail-grid{grid-template-columns:1fr;gap:1.5rem}
  .notes-preview{height:18.75rem}

@@ -18,7 +18,7 @@ use Framework\Http\Responses\Response;
 class SongController extends BaseController
 {
     /** Akcie, ktoré smú vykonať iba prihlásení používatelia. Ostatné (zoznam, filter, detail) sú verejné. */
-    private const PROTECTED_ACTIONS = ['add', 'edit', 'save', 'delete'];
+    private const PROTECTED_ACTIONS = ['mine', 'add', 'edit', 'save', 'delete'];
 
     /** Neprihlásený používateľ sa pri chránenej akcii presmeruje na prihlásenie (rieši framework). */
     public function authorize(Request $request, string $action): bool
@@ -42,23 +42,47 @@ class SongController extends BaseController
     /** Zoznam piesní (Read): prvá strana sa vykreslí na serveri, ďalšie dopĺňa JavaScript cez akciu filter. */
     public function index(Request $request): Response
     {
+        return $this->libraryView(false);
+    }
+
+    /** Moje piesne: rovnaká stránka ako zoznam piesní, ale iba s piesňami prihláseného používateľa. */
+    public function mine(Request $request): Response
+    {
+        return $this->libraryView(true);
+    }
+
+    private function libraryView(bool $mine): Response
+    {
+        [$where, $params] = $this->visibleSongs($mine);
         return $this->html([
-            'songs' => Song::getAll(orderBy: self::SORTS['newest'], limit: self::PAGE_SIZE),
-            'total' => Song::getCount(),
+            'songs' => Song::getAll($where, $params, self::SORTS['newest'], self::PAGE_SIZE),
+            'total' => Song::getCount($where, $params),
+            'mine' => $mine,
             'pageSize' => self::PAGE_SIZE,
             'tonalities' => Song::TONALITIES,
             'genres' => Song::GENRES,
-        ]);
+        ], 'index');
     }
 
     /**
-     * AJAX: vráti JSON s piesňami podľa filtra (q, tonality, genre), triedenia (sort) a stránkovania (offset).
+     * Podmienka WHERE, ktorá vyberie len piesne, ktoré smie používateľ vidieť: verejné a vlastné, alebo iba vlastné.
+     * @return array{string, array} časť dotazu a jej parametre
+     */
+    private function visibleSongs(bool $mine): array
+    {
+        // návštevník má id 0, ktoré žiadnemu používateľovi nepatrí
+        $userId = $this->user->isLoggedIn() ? $this->user->getId() : 0;
+        return [$mine ? '`userId` = ?' : '(`isPublic` = 1 OR `userId` = ?)', [$userId]];
+    }
+
+    /**
+     * AJAX: vráti JSON s piesňami podľa filtra (q, tonality, genre, mine), triedenia (sort) a stránkovania (offset).
      * Všetky hodnoty idú do dotazu ako parametre (prepared statement), triedenie len z whitelistu.
      */
     public function filter(Request $request): Response
     {
-        $where = [];
-        $params = [];
+        [$visible, $params] = $this->visibleSongs($request->value('mine') === '1');
+        $where = [$visible];
 
         $q = trim((string)$request->value('q'));
         if ($q !== '') {
@@ -74,7 +98,7 @@ class SongController extends BaseController
                 $params[] = $value;
             }
         }
-        $whereSql = count($where) > 0 ? implode(' AND ', $where) : null;
+        $whereSql = implode(' AND ', $where);
 
         $sort = self::SORTS[(string)$request->value('sort')] ?? self::SORTS['newest'];
         $offset = max(0, (int)$request->value('offset'));
@@ -87,6 +111,7 @@ class SongController extends BaseController
                 'tonality' => $song->getTonality(),
                 'genre' => $song->getGenre(),
                 'author' => $song->getAuthor(),
+                'isPublic' => $song->isPublic(),
                 // JavaScript podľa tohto príznaku zobrazí tlačidlá Upraviť a Zmazať (server aj tak kontroluje vlastníctvo)
                 'canEdit' => $song->isOwnedBy($this->user),
                 'detailUrl' => $this->url('song.detail', ['id' => $song->getId()]),
@@ -103,6 +128,9 @@ class SongController extends BaseController
     public function detail(Request $request): Response
     {
         $song = $this->getSongOr404((int)$request->value('id'));
+        if (!$song->isVisibleTo($this->user)) {
+            throw new HttpException(403);
+        }
         // komentáre tejto piesne (vzťah 1:N cez cudzí kľúč songId)
         $comments = Comment::getAll('`songId` = ?', [$song->getId()], '`id` desc');
         $sheets = $song->getSheets();
@@ -155,6 +183,7 @@ class SongController extends BaseController
         $song->setTitle(trim((string)$request->post('title')));
         $song->setTonality(trim((string)$request->post('tonality')));
         $song->setGenre(trim((string)$request->post('genre')));
+        $song->setIsPublic($request->post('isPublic') === '1');
         if ($id === 0) {
             // nová pieseň patrí prihlásenému používateľovi (vlastník sa z formulára nikdy nebere)
             $song->setUserId($this->user->getId());

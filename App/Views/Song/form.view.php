@@ -66,6 +66,10 @@
             <input id="sheet-input" name="sheets[]" type="file" multiple accept="<?= implode(',', array_keys(\App\Models\Sheet::TYPES)) ?>">
             <p class="meta">PNG alebo JPG, najviac <?= \App\Models\Sheet::MAX_FILES ?> súborov po <?= \App\Models\Sheet::MAX_SIZE / 1024 / 1024 ?> MB.</p>
         </div>
+        <label class="check">
+            <input name="isPublic" type="checkbox" value="1" <?= $song->isPublic() ? 'checked' : '' ?>>
+            Verejná pieseň (uvidí ju každý)
+        </label>
         <div class="form-actions">
             <button class="btn btn-primary" type="submit">Uložiť</button>
             <a class="btn" href="<?= $from === 'detail' && $song->getId() ? $link->url('song.detail', ['id' => $song->getId()]) : $link->url('song.index') ?>">Späť</a>

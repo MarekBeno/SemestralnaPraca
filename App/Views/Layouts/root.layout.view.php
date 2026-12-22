@@ -6,6 +6,10 @@
 
 // aktuálny kontrolér (na zvýraznenie položky v menu)
 $current = strtolower($_GET['c'] ?? 'home');
+// Moje piesne majú v menu vlastnú položku, hoci ich zobrazuje kontrolér song
+if ($current === 'song' && strtolower($_GET['a'] ?? '') === 'mine') {
+    $current = 'mine';
+}
 $active = fn(string $controller) => $current === $controller ? ' aria-current="page"' : '';
 ?>
 <!DOCTYPE html>
@@ -32,6 +36,9 @@ $active = fn(string $controller) => $current === $controller ? ' aria-current="p
             <ul>
                 <li><a href="<?= $link->url('home.index') ?>"<?= $active('home') ?>>Domov</a></li>
                 <li><a href="<?= $link->url('song.index') ?>"<?= $active('song') ?>>Piesne</a></li>
+                <?php if ($user->isLoggedIn()) : ?>
+                    <li><a href="<?= $link->url('song.mine') ?>"<?= $active('mine') ?>>Moje piesne</a></li>
+                <?php endif ?>
                 <li><a href="<?= $link->url('playlist.index') ?>"<?= $active('playlist') ?>>Zoznamy</a></li>
                 <?php if ($user->isLoggedIn() && $user->isAdmin()) : ?>
                     <li><a href="<?= $link->url('admin.index') ?>"<?= $active('admin') ?>>Admin</a></li>

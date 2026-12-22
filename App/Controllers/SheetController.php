@@ -16,7 +16,7 @@ use Framework\Http\Responses\Response;
  */
 class SheetController extends BaseController
 {
-    /** Zobraziť a stiahnuť noty môže každý, mazať iba prihlásený používateľ. */
+    /** Zobraziť a stiahnuť noty verejnej piesne môže každý, mazať iba prihlásený používateľ. */
     public function authorize(Request $request, string $action): bool
     {
         // PHP nerozlišuje veľkosť písmen v názvoch metód, preto sa porovnáva malými
@@ -33,6 +33,7 @@ class SheetController extends BaseController
     public function show(Request $request): Response
     {
         $sheet = $this->getSheetOr404((int)$request->value('id'));
+        $this->requireVisible($sheet->getSong());
         return new FileResponse($sheet->getPath(), $sheet->getName(), $sheet->getType(), false);
     }
 
@@ -40,8 +41,12 @@ class SheetController extends BaseController
     public function download(Request $request): Response
     {
         $song = Song::getOne((int)$request->value('songId'));
+        if ($song === null) {
+            throw new HttpException(404);
+        }
+        $this->requireVisible($song);
         // súbor, ktorý na disku chýba, sa preskočí
-        $sheets = array_values(array_filter($song?->getSheets() ?? [], fn(Sheet $sheet) => is_file($sheet->getPath())));
+        $sheets = array_values(array_filter($song->getSheets(), fn(Sheet $sheet) => is_file($sheet->getPath())));
         if (count($sheets) === 0) {
             throw new HttpException(404);
         }
@@ -75,6 +80,14 @@ class SheetController extends BaseController
         $sheet->delete();
         $from = $request->post('from') === 'detail' ? 'detail' : 'index';
         return $this->redirect($this->url('song.edit', ['id' => $sheet->getSongId(), 'from' => $from]));
+    }
+
+    /** Noty súkromnej piesne smie vidieť iba jej vlastník, inak chyba 403. */
+    private function requireVisible(Song $song): void
+    {
+        if (!$song->isVisibleTo($this->user)) {
+            throw new HttpException(403);
+        }
     }
 
     private function getSheetOr404(int $id): Sheet

@@ -39,16 +39,17 @@ class CommentController extends BaseController
 
         $id = (int)$request->post('id');
         $comment = $id > 0 ? $this->getOwnComment($id) : new Comment();
-        $comment->setSongId((int)$request->post('songId'));
         $comment->setText(trim((string)$request->post('text')));
         if ($id === 0) {
+            // pieseň sa určuje len pri novom komentári, úpravou sa komentár nedá presunúť k inej piesni
+            $comment->setSongId((int)$request->post('songId'));
             // nový komentár patrí prihlásenému používateľovi (autor sa z formulára nikdy nebere)
             $comment->setUserId($this->user->getId());
             $comment->setAuthor($this->user->getName());
             $comment->setCreatedAt(date('Y-m-d H:i:s'));
         }
 
-        // neplatný komentár (neexistujúca pieseň, prázdny alebo príliš dlhý text) sa neuloží
+        // neplatný komentár (neexistujúca alebo cudzia súkromná pieseň, prázdny alebo príliš dlhý text) sa neuloží
         if ($this->isValid($comment)) {
             $comment->save();
         }
@@ -70,7 +71,7 @@ class CommentController extends BaseController
     /** Po operácii sa vrátime na detail piesne. */
     private function redirectBack(?int $songId): Response
     {
-        if ($songId && Song::getOne($songId) !== null) {
+        if ($songId && Song::getOne($songId)?->isVisibleTo($this->user)) {
             return $this->redirect($this->url('song.detail', ['id' => $songId]));
         }
         return $this->redirect($this->url('song.index'));
@@ -97,7 +98,7 @@ class CommentController extends BaseController
 
     private function isValid(Comment $comment): bool
     {
-        return Song::getOne((int)$comment->getSongId()) !== null
+        return Song::getOne((int)$comment->getSongId())?->isVisibleTo($this->user)
             && $comment->getText() !== ''
             && mb_strlen($comment->getText()) <= 500;
     }

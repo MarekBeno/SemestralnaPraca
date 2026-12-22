@@ -41,7 +41,7 @@ class PlaylistController extends BaseController
         if (!$playlist->isVisibleTo($this->user)) {
             throw new HttpException(403);
         }
-        return $this->html(['playlist' => $playlist, 'items' => $playlist->getItems()]);
+        return $this->html(['playlist' => $playlist, 'items' => $playlist->getItems($this->user)]);
     }
 
     /** Prázdny formulár na nový zoznam. */
@@ -95,6 +95,9 @@ class PlaylistController extends BaseController
         if ($song === null) {
             throw new HttpException(404);
         }
+        if (!$song->isVisibleTo($this->user)) {
+            throw new HttpException(403);
+        }
 
         // opakované pridanie tej istej piesne nič nezmení
         if (PlaylistSong::find($playlist->getId(), $song->getId()) === null) {
@@ -121,7 +124,7 @@ class PlaylistController extends BaseController
         if ($request->wantsJson()) {
             return $this->json([
                 'name' => $playlist->getName(),
-                'count' => PlaylistSong::getCount('`playlistId` = ?', [$playlist->getId()]),
+                'count' => count($playlist->getItems($this->user)),
             ]);
         }
         return $this->redirect($this->url('playlist.detail', ['id' => $playlist->getId()]));

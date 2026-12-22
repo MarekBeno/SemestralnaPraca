@@ -2,6 +2,7 @@
 
 /** @var \App\Models\Song[] $songs */
 /** @var int $total */
+/** @var bool $mine */
 /** @var int $pageSize */
 /** @var array $tonalities */
 /** @var array $genres */
@@ -9,8 +10,8 @@
 /** @var \Framework\Auth\AppUser $user */
 ?>
 <section class="hero">
-    <h1>Objavuj hudobnú knižnicu</h1>
-    <p>Prehliadaj piesne, vytváraj zoznamy a zdieľaj noty s ostatnými hudobníkmi</p>
+    <h1><?= $mine ? 'Moje piesne' : 'Objavuj hudobnú knižnicu' ?></h1>
+    <p><?= $mine ? 'Tvoje verejné aj súkromné piesne na jednom mieste' : 'Prehliadaj piesne, vytváraj zoznamy a zdieľaj noty s ostatnými hudobníkmi' ?></p>
     <?php if ($user->isLoggedIn()) : ?>
         <a class="btn btn-white" href="<?= $link->url('song.add') ?>">Pridať novú pieseň</a>
     <?php else : ?>
@@ -19,7 +20,7 @@
 </section>
 
 <div id="song-library"
-     data-filter-url="<?= e($link->url('song.filter')) ?>"
+     data-filter-url="<?= e($link->url('song.filter', $mine ? ['mine' => 1] : [])) ?>"
      data-delete-url="<?= e($link->url('song.delete')) ?>"
      data-page-size="<?= $pageSize ?>"
      data-total="<?= $total ?>">
@@ -62,7 +63,7 @@
                     <p><?= e($song->getTonality()) ?> &bull; <?= e($song->getGenre()) ?></p>
                 </div>
                 <div class="song-body">
-                    <p class="meta">Pridal: <?= e($song->getAuthor()) ?></p>
+                    <p class="meta">Pridal: <?= e($song->getAuthor()) ?><?= $song->isPublic() ? '' : ' &bull; Súkromná' ?></p>
                     <div class="card-actions">
                         <?php if (count($song->getSheets()) > 0) : ?>
                             <a class="icon-btn" href="<?= $link->url('sheet.download', ['songId' => $song->getId()]) ?>" aria-label="Stiahnuť noty – <?= e($song->getTitle()) ?>">

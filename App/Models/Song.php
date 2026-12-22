@@ -29,11 +29,29 @@ class Song extends Model
     protected ?string $author = null;
     /** Vlastník piesne (cudzí kľúč na users.id). */
     protected ?int $userId = null;
+    /** 1 = verejná pieseň (vidí ju každý), 0 = súkromná (vidí ju len vlastník). */
+    protected ?int $isPublic = 1;
 
     /** Je pieseň vlastníctvom daného používateľa? Neprihlásený nie je vlastníkom ničoho. */
     public function isOwnedBy(AppUser $user): bool
     {
         return $user->isLoggedIn() && $this->userId === $user->getId();
+    }
+
+    /** Smie používateľ pieseň vidieť? Verejnú každý, súkromnú iba vlastník. */
+    public function isVisibleTo(AppUser $user): bool
+    {
+        return $this->isPublic() || $this->isOwnedBy($user);
+    }
+
+    public function isPublic(): bool
+    {
+        return $this->isPublic === 1;
+    }
+
+    public function setIsPublic(bool $isPublic): void
+    {
+        $this->isPublic = $isPublic ? 1 : 0;
     }
 
     /**

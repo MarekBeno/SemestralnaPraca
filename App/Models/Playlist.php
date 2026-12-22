@@ -38,11 +38,15 @@ class Playlist extends Model
 
     /**
      * Položky zoznamu (riadky spojovacej tabuľky), z každej sa dá získať pieseň cez getSong().
+     * Súkromné piesne sa vynechajú, ak ich daný používateľ nesmie vidieť.
      * @return PlaylistSong[]
      */
-    public function getItems(): array
+    public function getItems(AppUser $user): array
     {
-        return $this->getAllRelated(PlaylistSong::class);
+        return array_values(array_filter(
+            $this->getAllRelated(PlaylistSong::class),
+            fn(PlaylistSong $item) => $item->getSong()->isVisibleTo($user)
+        ));
     }
 
     public function getId(): ?int

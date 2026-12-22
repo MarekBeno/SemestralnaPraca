@@ -70,7 +70,7 @@ class SongCardRenderer {
         if (song.canEdit) {
             actions.append(edit, this.renderDeleteForm(song));
         }
-        body.append(this.create('p', 'meta', 'Pridal: ' + song.author), actions);
+        body.append(this.create('p', 'meta', 'Pridal: ' + song.author + (song.isPublic ? '' : ' • Súkromná')), actions);
 
         card.append(thumb, body);
         return card;
