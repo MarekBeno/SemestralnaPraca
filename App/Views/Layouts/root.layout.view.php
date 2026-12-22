@@ -32,7 +32,7 @@ $active = fn(string $controller) => $current === $controller ? ' aria-current="p
             <ul>
                 <li><a href="<?= $link->url('home.index') ?>"<?= $active('home') ?>>Domov</a></li>
                 <li><a href="<?= $link->url('song.index') ?>"<?= $active('song') ?>>Piesne</a></li>
-                <li><a href="#">Zoznamy</a></li>
+                <li><a href="<?= $link->url('playlist.index') ?>"<?= $active('playlist') ?>>Zoznamy</a></li>
                 <?php if ($user->isLoggedIn() && $user->isAdmin()) : ?>
                     <li><a href="<?= $link->url('admin.index') ?>"<?= $active('admin') ?>>Admin</a></li>
                 <?php endif ?>

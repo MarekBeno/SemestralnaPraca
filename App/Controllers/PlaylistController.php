@@ -1,0 +1,171 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Models\Playlist;
+use App\Models\PlaylistSong;
+use App\Models\Song;
+use Framework\Core\BaseController;
+use Framework\Http\HttpException;
+use Framework\Http\Request;
+use Framework\Http\Responses\Response;
+
+/**
+ * Zoznamy piesní: prehľad, detail, vytvorenie, úprava, zmazanie a zaraďovanie piesní.
+ * Vytvorené s pomocou AI (Claude).
+ */
+class PlaylistController extends BaseController
+{
+    /** Prehľad a detail sú verejné (súkromný zoznam stráži detail), ostatné vyžaduje prihlásenie. */
+    private const PUBLIC_ACTIONS = ['index', 'detail'];
+
+    public function authorize(Request $request, string $action): bool
+    {
+        return in_array($action, self::PUBLIC_ACTIONS, true) || $this->user->isLoggedIn();
+    }
+
+    /** Prehľad: vlastné zoznamy prihláseného používateľa a verejné zoznamy ostatných. */
+    public function index(Request $request): Response
+    {
+        $userId = $this->user->isLoggedIn() ? $this->user->getId() : 0;
+        return $this->html([
+            'mine' => $userId > 0 ? Playlist::getAll('`userId` = ?', [$userId], '`name` asc') : [],
+            'public' => Playlist::getAll('`isPublic` = 1 AND `userId` <> ?', [$userId], '`name` asc'),
+        ]);
+    }
+
+    /** Piesne v zozname. */
+    public function detail(Request $request): Response
+    {
+        $playlist = $this->getPlaylistOr404((int)$request->value('id'));
+        if (!$playlist->isVisibleTo($this->user)) {
+            throw new HttpException(403);
+        }
+        return $this->html(['playlist' => $playlist, 'items' => $playlist->getItems()]);
+    }
+
+    /** Prázdny formulár na nový zoznam. */
+    public function add(Request $request): Response
+    {
+        return $this->formView(new Playlist(), []);
+    }
+
+    /** Formulár na úpravu vlastného zoznamu. */
+    public function edit(Request $request): Response
+    {
+        return $this->formView($this->getOwnPlaylistOr403((int)$request->value('id')), []);
+    }
+
+    /** Spracovanie formulára: vytvorí nový zoznam, alebo upraví existujúci. */
+    public function save(Request $request): Response
+    {
+        $this->requirePost($request);
+
+        $id = (int)$request->post('id');
+        $playlist = $id > 0 ? $this->getOwnPlaylistOr403($id) : new Playlist();
+        $playlist->setName(trim((string)$request->post('name')));
+        $playlist->setIsPublic($request->post('isPublic') === '1');
+        if ($id === 0) {
+            // vlastníkom je vždy prihlásený používateľ, z formulára sa nikdy nebere
+            $playlist->setUserId($this->user->getId());
+        }
+
+        $errors = $this->validate($playlist);
+        if (count($errors) > 0) {
+            return $this->formView($playlist, $errors);
+        }
+        $playlist->save();
+        return $this->redirect($this->url('playlist.detail', ['id' => $playlist->getId()]));
+    }
+
+    /** Zmazanie zoznamu. Piesne ostanú, zmaže sa iba ich zaradenie (ON DELETE CASCADE). */
+    public function delete(Request $request): Response
+    {
+        $this->requirePost($request);
+        $this->getOwnPlaylistOr403((int)$request->post('id'))->delete();
+        return $this->redirect($this->url('playlist.index'));
+    }
+
+    /** Zaradí pieseň do vlastného zoznamu. JavaScript dostane JSON, bežný formulár presmerovanie na zoznam. */
+    public function addSong(Request $request): Response
+    {
+        $this->requirePost($request);
+        $playlist = $this->getOwnPlaylistOr403((int)$request->post('playlistId'));
+        $song = Song::getOne((int)$request->post('songId'));
+        if ($song === null) {
+            throw new HttpException(404);
+        }
+
+        // opakované pridanie tej istej piesne nič nezmení
+        if (PlaylistSong::find($playlist->getId(), $song->getId()) === null) {
+            $item = new PlaylistSong();
+            $item->setPlaylistId($playlist->getId());
+            $item->setSongId($song->getId());
+            $item->setAddedAt(date('Y-m-d H:i:s'));
+            $item->save();
+        }
+        return $this->respond($request, $playlist);
+    }
+
+    /** Odoberie pieseň z vlastného zoznamu (samotná pieseň ostane). */
+    public function removeSong(Request $request): Response
+    {
+        $this->requirePost($request);
+        $playlist = $this->getOwnPlaylistOr403((int)$request->post('playlistId'));
+        PlaylistSong::find($playlist->getId(), (int)$request->post('songId'))?->delete();
+        return $this->respond($request, $playlist);
+    }
+
+    private function respond(Request $request, Playlist $playlist): Response
+    {
+        if ($request->wantsJson()) {
+            return $this->json([
+                'name' => $playlist->getName(),
+                'count' => PlaylistSong::getCount('`playlistId` = ?', [$playlist->getId()]),
+            ]);
+        }
+        return $this->redirect($this->url('playlist.detail', ['id' => $playlist->getId()]));
+    }
+
+    private function formView(Playlist $playlist, array $errors): Response
+    {
+        return $this->html(['playlist' => $playlist, 'errors' => $errors], 'form');
+    }
+
+    private function requirePost(Request $request): void
+    {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
+    }
+
+    private function getPlaylistOr404(int $id): Playlist
+    {
+        $playlist = Playlist::getOne($id);
+        if ($playlist === null) {
+            throw new HttpException(404);
+        }
+        return $playlist;
+    }
+
+    /** Zoznam, ktorý smie aktuálny používateľ meniť (len vlastný), inak chyba 403. */
+    private function getOwnPlaylistOr403(int $id): Playlist
+    {
+        $playlist = $this->getPlaylistOr404($id);
+        if (!$playlist->isOwnedBy($this->user)) {
+            throw new HttpException(403);
+        }
+        return $playlist;
+    }
+
+    private function validate(Playlist $playlist): array
+    {
+        $errors = [];
+        if ($playlist->getName() === '') {
+            $errors[] = 'Pole „Názov“ je povinné.';
+        } elseif (mb_strlen($playlist->getName()) > 100) {
+            $errors[] = 'Pole „Názov“ môže mať najviac 100 znakov.';
+        }
+        return $errors;
+    }
+}

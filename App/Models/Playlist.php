@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Models;
+
+use Framework\Auth\AppUser;
+use Framework\Core\Model;
+
+/**
+ * Model zoznamu piesní. Zodpovedá tabuľke `playlists`.
+ * S piesňami je vo vzťahu M:N cez model PlaylistSong.
+ * Vytvorené s pomocou AI (Claude).
+ */
+class Playlist extends Model
+{
+    protected ?int $id = null;
+    protected ?string $name = null;
+    /** 1 = verejný zoznam (vidí ho každý), 0 = súkromný (vidí ho len vlastník). */
+    protected ?int $isPublic = 0;
+    /** Vlastník zoznamu (cudzí kľúč na users.id). */
+    protected ?int $userId = null;
+
+    /** Patrí zoznam danému používateľovi? Len vlastné zoznamy možno meniť. */
+    public function isOwnedBy(AppUser $user): bool
+    {
+        return $user->isLoggedIn() && $this->userId === $user->getId();
+    }
+
+    /** Smie používateľ zoznam vidieť? Verejný každý, súkromný iba vlastník. */
+    public function isVisibleTo(AppUser $user): bool
+    {
+        return $this->isPublic() || $this->isOwnedBy($user);
+    }
+
+    public function getOwner(): ?User
+    {
+        return $this->getOneRelated(User::class);
+    }
+
+    /**
+     * Položky zoznamu (riadky spojovacej tabuľky), z každej sa dá získať pieseň cez getSong().
+     * @return PlaylistSong[]
+     */
+    public function getItems(): array
+    {
+        return $this->getAllRelated(PlaylistSong::class);
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getName(): ?string
+    {
+        return $this->name;
+    }
+
+    public function setName(string $name): void
+    {
+        $this->name = $name;
+    }
+
+    public function isPublic(): bool
+    {
+        return $this->isPublic === 1;
+    }
+
+    public function setIsPublic(bool $isPublic): void
+    {
+        $this->isPublic = $isPublic ? 1 : 0;
+    }
+
+    public function getUserId(): ?int
+    {
+        return $this->userId;
+    }
+
+    public function setUserId(int $userId): void
+    {
+        $this->userId = $userId;
+    }
+}

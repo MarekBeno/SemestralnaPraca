@@ -4,6 +4,8 @@
 /** @var \App\Models\Comment[] $comments */
 /** @var \App\Models\Sheet[] $sheets */
 /** @var int $page */
+/** @var \App\Models\Playlist[] $playlists */
+/** @var int[] $usedPlaylistIds */
 /** @var int $editId */
 /** @var int $deleteId */
 /** @var \Framework\Support\LinkGenerator $link */
@@ -54,8 +56,22 @@
    <?php if (count($sheets) > 0) : ?>
     <a class="btn btn-primary btn-block" href="<?= $link->url('sheet.download', ['songId' => $song->getId()]) ?>">Stiahnuť noty</a>
    <?php endif ?>
-   <select aria-label="Vybrať zoznam"><option>Vybrať zoznam</option><option>Svadba 2026</option></select>
-   <button class="btn btn-block" type="button">Pridať do zoznamu</button>
+   <?php if (count($playlists) > 0) : ?>
+    <form class="playlist-add" id="playlist-add" method="post" action="<?= $link->url('playlist.addSong') ?>">
+     <input type="hidden" name="songId" value="<?= $song->getId() ?>">
+     <select name="playlistId" required aria-label="Vybrať zoznam">
+      <option value="">Vybrať zoznam</option>
+      <?php foreach ($playlists as $playlist) : ?>
+       <?php $used = in_array($playlist->getId(), $usedPlaylistIds, true); ?>
+       <option value="<?= $playlist->getId() ?>"<?= $used ? ' disabled' : '' ?>><?= e($playlist->getName()) ?><?= $used ? ' (pridaná)' : '' ?></option>
+      <?php endforeach ?>
+     </select>
+     <button class="btn btn-block" type="submit">Pridať do zoznamu</button>
+     <p class="meta" role="status"></p>
+    </form>
+   <?php elseif ($user->isLoggedIn()) : ?>
+    <a class="btn btn-block" href="<?= $link->url('playlist.add') ?>">Vytvoriť zoznam</a>
+   <?php endif ?>
   </div>
  </aside>
 </div>
@@ -122,3 +138,4 @@
 </section>
 <script src="<?= $link->asset('js/comments.js') ?>"></script>
 <script src="<?= $link->asset('js/sheets.js') ?>"></script>
+<script src="<?= $link->asset('js/playlists.js') ?>"></script>

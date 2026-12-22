@@ -4,6 +4,8 @@ namespace App\Controllers;
 
 use App\Http\SheetUpload;
 use App\Models\Comment;
+use App\Models\Playlist;
+use App\Models\PlaylistSong;
 use App\Models\Song;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
@@ -108,6 +110,13 @@ class SongController extends BaseController
         return $this->html([
             'song' => $song,
             'comments' => $comments,
+            // vlastné zoznamy do výberu „Pridať do zoznamu“ a id zoznamov, v ktorých už pieseň je
+            'playlists' => $this->user->isLoggedIn()
+                ? Playlist::getAll('`userId` = ?', [$this->user->getId()], '`name` asc') : [],
+            'usedPlaylistIds' => array_map(
+                fn(PlaylistSong $item) => $item->getPlaylistId(),
+                PlaylistSong::getAll('`songId` = ?', [$song->getId()])
+            ),
             'sheets' => $sheets,
             // zobrazená strana nôt (parameter page), vždy v rozsahu 1 až počet strán
             'page' => max(1, min(count($sheets), (int)$request->value('page'))),

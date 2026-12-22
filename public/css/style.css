@@ -143,3 +143,16 @@ textarea{resize:vertical;min-height:6rem}
 .sheet-list span{flex:1;min-width:0;overflow-wrap:anywhere}
 .sheet-errors{color:var(--royal);font-weight:600}
 .sheet-errors:empty{display:none}
+
+/* zoznamy piesní */
+.playlist-section{margin-bottom:2rem}
+.playlist-section h2{font-size:1.35rem;margin-bottom:.875rem}
+.song-thumb h3{font-size:1.2rem}
+.song-thumb h3,.playlist-songs li{overflow-wrap:anywhere}
+.playlist-songs{list-style:none;padding:0;margin-top:.75rem}
+.playlist-songs li{display:flex;align-items:center;gap:.75rem;padding:.75rem 0;border-top:1px solid var(--lav-l)}
+.playlist-songs div{flex:1;min-width:0}
+.playlist-songs a:hover strong,.text-link{text-decoration:underline}
+.playlist-add{display:grid;gap:.875rem}
+.playlist-add [role=status]:empty{display:none}
+.check{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem;cursor:pointer}
