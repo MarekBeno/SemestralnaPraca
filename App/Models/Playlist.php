@@ -27,11 +27,6 @@ class Playlist extends Model
         return $this->isPublic() || $this->isOwnedBy($user);
     }
 
-    public function getOwner(): ?User
-    {
-        return $this->getOneRelated(User::class);
-    }
-
     /**
      * Položky zoznamu (riadky spojovacej tabuľky), z každej sa dá získať pieseň cez getSong().
      * Súkromné piesne sa vynechajú, ak ich daný používateľ nesmie vidieť.

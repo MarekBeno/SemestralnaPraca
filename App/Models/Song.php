@@ -25,7 +25,6 @@ class Song extends Model
     protected ?string $tonality = null;
     /** Žáner piesne (cudzí kľúč na genres.id). */
     protected ?int $genreId = null;
-    protected ?string $author = null;
     /** Vlastník piesne (cudzí kľúč na users.id). */
     protected ?int $userId = null;
     /** 1 = verejná pieseň (vidí ju každý), 0 = súkromná (vidí ju len vlastník). */
@@ -115,15 +114,5 @@ class Song extends Model
     public function setGenreId(int $genreId): void
     {
         $this->genreId = $genreId;
-    }
-
-    public function getAuthor(): ?string
-    {
-        return $this->author;
-    }
-
-    public function setAuthor(string $author): void
-    {
-        $this->author = $author;
     }
 }

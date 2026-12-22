@@ -44,7 +44,7 @@ if ($user->isLoggedIn()) {
                                 </form>
                             </div>
                         <?php else : ?>
-                            <p class="meta">Vytvoril: <?= e($playlist->getOwner()->getUsername()) ?></p>
+                            <p class="meta">Vytvoril: <?= e($playlist->getAuthor()) ?></p>
                         <?php endif ?>
                     </div>
                 </article>

@@ -45,7 +45,6 @@ class CommentController extends BaseController
             $comment->setSongId((int)$request->post('songId'));
             // nový komentár patrí prihlásenému používateľovi (autor sa z formulára nikdy nebere)
             $comment->setUserId($this->user->getId());
-            $comment->setAuthor($this->user->getName());
             $comment->setCreatedAt(date('Y-m-d H:i:s'));
         }
 

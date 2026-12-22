@@ -14,7 +14,6 @@ class Comment extends Model
 
     protected ?int $id = null;
     protected ?int $songId = null;
-    protected ?string $author = null;
     /** Autor komentára (cudzí kľúč na users.id). */
     protected ?int $userId = null;
     protected ?string $text = null;
@@ -49,16 +48,6 @@ class Comment extends Model
     public function setSongId(int $songId): void
     {
         $this->songId = $songId;
-    }
-
-    public function getAuthor(): ?string
-    {
-        return $this->author;
-    }
-
-    public function setAuthor(string $author): void
-    {
-        $this->author = $author;
     }
 
     public function getText(): ?string

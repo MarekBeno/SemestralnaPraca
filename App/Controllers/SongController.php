@@ -89,7 +89,7 @@ class SongController extends BaseController
         if ($q !== '') {
             // znaky % a _ v hľadanom texte escapujeme, aby sa brali doslovne
             $like = '%' . addcslashes($q, '%_\\') . '%';
-            $where[] = '(`title` LIKE ? OR `author` LIKE ?)';
+            $where[] = '(`title` LIKE ? OR `userId` IN (SELECT `id` FROM `users` WHERE `username` LIKE ?))';
             array_push($params, $like, $like);
         }
         // pole formulára => stĺpec tabuľky
@@ -190,7 +190,6 @@ class SongController extends BaseController
         if ($id === 0) {
             // nová pieseň patrí prihlásenému používateľovi (vlastník sa z formulára nikdy nebere)
             $song->setUserId($this->user->getId());
-            $song->setAuthor($this->user->getName());
         }
 
         $upload = new SheetUpload('sheets');

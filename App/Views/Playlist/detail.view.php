@@ -81,7 +81,7 @@ $excludedCount = count(array_filter($items, fn($item) => $item->isExcluded()));
 <?php endif ?>
 
 <section class="card panel" aria-label="Piesne v zozname">
-    <p class="meta">Vytvoril: <?= e($playlist->getOwner()->getUsername()) ?> &bull; Počet piesní: <?= count($items) ?></p>
+    <p class="meta">Vytvoril: <?= e($playlist->getAuthor()) ?> &bull; Počet piesní: <?= count($items) ?></p>
     <?php if ($isOwner && $excludedCount > 0) : ?>
         <form class="restore-form" method="post" action="<?= $link->url('playlist.restore') ?>">
             <input type="hidden" name="playlistId" value="<?= $playlist->getId() ?>">

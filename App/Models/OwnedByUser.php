@@ -11,6 +11,12 @@ use Framework\Auth\AppUser;
  */
 trait OwnedByUser
 {
+    /** Meno autora. Neukladá sa pri obsahu, ORM ho načíta z tabuľky users podľa cudzieho kľúča userId. */
+    public function getAuthor(): ?string
+    {
+        return $this->getOneRelated(User::class)?->getUsername();
+    }
+
     /** Patrí obsah danému používateľovi? Len vlastný obsah možno upraviť. Neprihlásený nie je vlastníkom ničoho. */
     public function isOwnedBy(AppUser $user): bool
     {
