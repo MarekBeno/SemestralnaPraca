@@ -18,6 +18,7 @@ abstract class AppController extends BaseController
     public function setApp(App $app): void
     {
         parent::setApp($app);
+        Menu::setCurrent($app->getRouter()->getControllerName(), $app->getRouter()->getAction());
 
         $request = $app->getRequest();
         if (!$request->isPost()) {

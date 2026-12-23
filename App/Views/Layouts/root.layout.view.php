@@ -1,20 +1,10 @@
 <?php
 
+use App\Core\Menu;
+
 /** @var string $contentHTML */
 /** @var \Framework\Auth\AppUser $user */
 /** @var \Framework\Support\LinkGenerator $link */
-
-// aktuálny kontrolér (na zvýraznenie položky v menu)
-$current = strtolower($_GET['c'] ?? 'home');
-// Moje piesne majú v menu vlastnú položku, hoci ich zobrazuje kontrolér song
-if ($current === 'song' && strtolower($_GET['a'] ?? '') === 'mine') {
-    $current = 'mine';
-}
-// správa žánrov patrí v menu pod Admin
-if ($current === 'genre') {
-    $current = 'admin';
-}
-$active = fn(string $controller) => $current === $controller ? ' aria-current="page"' : '';
 ?>
 <!DOCTYPE html>
 <html lang="sk">
@@ -35,14 +25,14 @@ $active = fn(string $controller) => $current === $controller ? ' aria-current="p
         <label class="menu-btn" for="menu-toggle">Menu</label>
         <nav class="main-nav" aria-label="Hlavná navigácia">
             <ul>
-                <li><a href="<?= $link->url('home.index') ?>"<?= $active('home') ?>>Domov</a></li>
-                <li><a href="<?= $link->url('song.index') ?>"<?= $active('song') ?>>Piesne</a></li>
+                <li><a href="<?= $link->url('home.index') ?>"<?= Menu::active('home') ?>>Domov</a></li>
+                <li><a href="<?= $link->url('song.index') ?>"<?= Menu::active('song') ?>>Piesne</a></li>
                 <?php if ($user->isLoggedIn()) : ?>
-                    <li><a href="<?= $link->url('song.mine') ?>"<?= $active('mine') ?>>Moje piesne</a></li>
+                    <li><a href="<?= $link->url('song.mine') ?>"<?= Menu::active('mine') ?>>Moje piesne</a></li>
                 <?php endif ?>
-                <li><a href="<?= $link->url('playlist.index') ?>"<?= $active('playlist') ?>>Zoznamy</a></li>
+                <li><a href="<?= $link->url('playlist.index') ?>"<?= Menu::active('playlist') ?>>Zoznamy</a></li>
                 <?php if ($user->isLoggedIn() && $user->isAdmin()) : ?>
-                    <li><a href="<?= $link->url('admin.index') ?>"<?= $active('admin') ?>>Admin</a></li>
+                    <li><a href="<?= $link->url('admin.index') ?>"<?= Menu::active('admin') ?>>Admin</a></li>
                 <?php endif ?>
             </ul>
         </nav>
