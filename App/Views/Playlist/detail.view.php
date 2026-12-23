@@ -100,7 +100,7 @@ $isOwner = $playlist->isOwnedBy($user);
                 <span class="number"><?= $index + 1 ?>.</span>
                 <div>
                     <a href="<?= $link->url('song.detail', ['id' => $song->getId()]) ?>"><strong><?= e($song->getTitle()) ?></strong></a>
-                    <p class="meta"><?= e($song->getTonality()) ?> &bull; <?= e($song->getGenre()) ?><?= $song->isPublic() ? '' : ' &bull; Súkromná' ?><?= $item->isExcluded() ? ' &bull; Vyradená z výberu' : '' ?></p>
+                    <p class="meta"><?= e($song->getTonality()) ?> &bull; <?= e($song->getGenre()) ?><?= $song->isPublic() ? '' : ' <span class="chip">Súkromná</span>' ?><?= $item->isExcluded() ? ' &bull; Vyradená z výberu' : '' ?></p>
                 </div>
                 <?php if (count($song->getSheets()) > 0) : ?>
                     <a class="icon-btn" href="<?= $link->url('sheet.download', ['songId' => $song->getId()]) ?>" aria-label="Stiahnuť noty – <?= e($song->getTitle()) ?>">

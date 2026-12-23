@@ -32,6 +32,11 @@ class SongApi {
     }
 }
 
+/** Obsah ikon na kartách (rovnaké ikony sú v Song/card.view.php). */
+const DOWNLOAD_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+const EDIT_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+const DELETE_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+
 /** Vytvára DOM prvky kariet piesní (text sa vkladá cez textContent, takže je bezpečný). */
 class SongCardRenderer {
     constructor(deleteUrl, csrfToken) {
@@ -60,33 +65,37 @@ class SongCardRenderer {
         link.href = song.detailUrl;
         title.append(link);
         thumb.append(title, this.create('p', '', song.tonality + ' • ' + song.genre));
+        // štítok viditeľnosti vidí iba vlastník piesne
+        if (song.canEdit) {
+            thumb.append(this.create('span', 'chip', song.isPublic ? 'Verejná' : 'Súkromná'));
+        }
 
         const body = this.create('div', 'song-body');
         const actions = this.create('div', 'card-actions');
-        const edit = this.create('a', 'btn btn-sm', 'Upraviť');
-        edit.href = song.editUrl;
         // ikonu na stiahnutie má iba pieseň, ku ktorej sú nahrané noty
         if (song.sheetsUrl) {
-            actions.append(this.renderDownload(song));
+            actions.append(this.renderIconLink(song.sheetsUrl, DOWNLOAD_ICON, 'Stiahnuť noty', song));
         }
         // Upraviť vidí len vlastník piesne, Zmazať aj administrátor (server to kontroluje aj pri samotnej akcii)
         if (song.canEdit) {
-            actions.append(edit);
+            actions.append(this.renderIconLink(song.editUrl, EDIT_ICON, 'Upraviť', song));
         }
         if (song.canDelete) {
             actions.append(this.renderDeleteForm(song));
         }
-        body.append(this.create('p', 'meta', 'Pridal: ' + song.author + (song.isPublic ? '' : ' • Súkromná')), actions);
+        body.append(this.create('p', 'meta', 'Pridal: ' + song.author), actions);
 
         card.append(thumb, body);
         return card;
     }
 
-    renderDownload(song) {
+    /** Odkaz v tvare ikony (stiahnuť noty, upraviť). */
+    renderIconLink(url, icon, label, song) {
         const link = this.create('a', 'icon-btn');
-        link.href = song.sheetsUrl;
-        link.setAttribute('aria-label', 'Stiahnuť noty – ' + song.title);
-        link.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+        link.href = url;
+        link.title = label;
+        link.setAttribute('aria-label', label + ' – ' + song.title);
+        link.innerHTML = icon;
         return link;
     }
 
@@ -94,8 +103,11 @@ class SongCardRenderer {
         const form = this.create('form', 'inline-form');
         form.method = 'post';
         form.action = this.deleteUrl;
-        const button = this.create('button', 'btn btn-sm', 'Zmazať');
+        const button = this.create('button', 'icon-btn');
         button.type = 'submit';
+        button.title = 'Zmazať';
+        button.setAttribute('aria-label', 'Zmazať – ' + song.title);
+        button.innerHTML = DELETE_ICON;
         form.append(this.createHidden('csrfToken', this.csrfToken), this.createHidden('id', song.id), button);
         return form;
     }
@@ -146,6 +158,9 @@ class SongLibrary {
             return;
         }
         event.preventDefault();
+        if (!window.confirm('Naozaj chceš zmazať túto pieseň?')) {
+            return;
+        }
         try {
             const response = await fetch(form.action, {method: 'POST', body: new FormData(form)});
             // po úspešnom zmazaní server presmeruje na zoznam piesní; presmerovanie na prihlásenie znamená neúspech
