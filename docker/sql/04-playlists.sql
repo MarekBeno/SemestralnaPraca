@@ -14,6 +14,7 @@ CREATE TABLE `playlists`
 
 -- UNIQUE zabezpečí, že tá istá pieseň nebude v zozname dvakrát
 -- `isExcluded`: 1 = pieseň je dočasne vyradená z náhodného výberu (napr. už sa hrala)
+-- `position`: poradie piesne v zozname
 CREATE TABLE `playlist_songs`
 (
     `id`         INT AUTO_INCREMENT PRIMARY KEY,
@@ -21,6 +22,7 @@ CREATE TABLE `playlist_songs`
     `songId`     INT      NOT NULL,
     `addedAt`    DATETIME NOT NULL,
     `isExcluded` TINYINT  NOT NULL DEFAULT 0,
+    `position`   INT      NOT NULL DEFAULT 0,
     UNIQUE KEY `uq_playlist_song` (`playlistId`, `songId`),
     CONSTRAINT `fk_playlist_songs_playlist` FOREIGN KEY (`playlistId`) REFERENCES `playlists` (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_playlist_songs_song` FOREIGN KEY (`songId`) REFERENCES `songs` (`id`) ON DELETE CASCADE
@@ -32,9 +34,9 @@ VALUES (1, 'Svadba 2026', 1, 1),
        (2, 'Skúška kapely', 0, 1),
        (3, 'Valčíky a polky', 1, 2);
 
-INSERT INTO `playlist_songs` (`playlistId`, `songId`, `addedAt`)
-VALUES (1, 1, '2026-11-10 18:00:00'),
-       (1, 2, '2026-11-10 18:01:00'),
-       (2, 3, '2026-11-12 17:30:00'),
-       (3, 2, '2026-11-15 20:00:00'),
-       (3, 3, '2026-11-15 20:02:00');
+INSERT INTO `playlist_songs` (`playlistId`, `songId`, `addedAt`, `position`)
+VALUES (1, 1, '2026-11-10 18:00:00', 1),
+       (1, 2, '2026-11-10 18:01:00', 2),
+       (2, 3, '2026-11-12 17:30:00', 1),
+       (3, 2, '2026-11-15 20:00:00', 1),
+       (3, 3, '2026-11-15 20:02:00', 2);

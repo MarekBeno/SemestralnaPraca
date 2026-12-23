@@ -91,10 +91,14 @@ $excludedCount = count(array_filter($items, fn($item) => $item->isExcluded()));
             <button class="btn btn-sm" type="submit">Vrátiť všetky vyradené (<?= $excludedCount ?>)</button>
         </form>
     <?php endif ?>
-    <ul class="playlist-songs">
-        <?php foreach ($items as $item) : ?>
+    <?php if ($isOwner && count($items) > 1) : ?>
+        <p class="meta">Poradie zmeníš pretiahnutím piesne myšou alebo šípkami.</p>
+    <?php endif ?>
+    <ol class="playlist-songs">
+        <?php foreach ($items as $index => $item) : ?>
             <?php $song = $item->getSong(); ?>
-            <li<?= $item->isExcluded() ? ' class="excluded"' : '' ?>>
+            <li<?= $item->isExcluded() ? ' class="excluded"' : '' ?><?= $isOwner ? ' draggable="true"' : '' ?>>
+                <span class="number"><?= $index + 1 ?>.</span>
                 <div>
                     <a href="<?= $link->url('song.detail', ['id' => $song->getId()]) ?>"><strong><?= e($song->getTitle()) ?></strong></a>
                     <p class="meta"><?= e($song->getTonality()) ?> &bull; <?= e($song->getGenre()) ?><?= $song->isPublic() ? '' : ' &bull; Súkromná' ?><?= $item->isExcluded() ? ' &bull; Vyradená z výberu' : '' ?></p>
@@ -105,6 +109,17 @@ $excludedCount = count(array_filter($items, fn($item) => $item->isExcluded()));
                     </a>
                 <?php endif ?>
                 <?php if ($isOwner) : ?>
+                    <?php foreach (['hore' => $index - 1, 'dole' => $index + 1] as $direction => $target) : ?>
+                        <form class="inline-form playlist-move" method="post" action="<?= $link->url('playlist.move') ?>">
+                            <?= \App\Core\Csrf::field() ?>
+                            <input type="hidden" name="playlistId" value="<?= $playlist->getId() ?>">
+                            <input type="hidden" name="songId" value="<?= $song->getId() ?>">
+                            <input type="hidden" name="index" value="<?= $target ?>">
+                            <button class="icon-btn" type="submit" aria-label="Posunúť <?= $direction ?> – <?= e($song->getTitle()) ?>" <?= $target < 0 || $target >= count($items) ? 'disabled' : '' ?>>
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="<?= $direction === 'hore' ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6' ?>"/></svg>
+                            </button>
+                        </form>
+                    <?php endforeach ?>
                     <form class="inline-form" method="post" action="<?= $link->url('playlist.exclude') ?>">
                         <?= \App\Core\Csrf::field() ?>
                         <input type="hidden" name="playlistId" value="<?= $playlist->getId() ?>">
@@ -121,7 +136,7 @@ $excludedCount = count(array_filter($items, fn($item) => $item->isExcluded()));
                 <?php endif ?>
             </li>
         <?php endforeach ?>
-    </ul>
+    </ol>
     <p class="empty"<?= count($items) > 0 ? ' hidden' : '' ?>>
         Zoznam je prázdny.
         <?php if ($isOwner) : ?>

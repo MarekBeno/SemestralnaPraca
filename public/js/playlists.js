@@ -1,6 +1,6 @@
 /**
  * Zoznamy piesní: pridanie piesne z jej detailu na pozadí (server vracia JSON),
- * náhodný výber, vyradenie a odobratie piesne (server vracia stránku, z ktorej sa vymení obsah zoznamu).
+ * náhodný výber, zmena poradia, vyradenie a odobratie piesne (server vracia stránku, z ktorej sa vymení obsah zoznamu).
  * Bez JavaScriptu sa formuláre odošlú bežne a server presmeruje na zoznam.
  * Vytvorené s pomocou AI (Claude).
  */
@@ -43,16 +43,68 @@ class PlaylistAdder {
     }
 }
 
-/** Detail zoznamu: odobratie piesne, náhodný výber a vyradenie bez načítania stránky. */
+/** Detail zoznamu: odobratie piesne, náhodný výber, vyradenie a zmena poradia bez načítania stránky. */
 class PlaylistDetail {
     constructor(section) {
         this.section = section;
-        section.addEventListener('submit', (event) => this.onSubmit(event));
+        section.addEventListener('submit', (event) => {
+            event.preventDefault();
+            this.submit(event.target);
+        });
+        // presúvanie piesní myšou (HTML5 Drag and Drop)
+        this.dragged = null;
+        section.addEventListener('dragstart', (event) => this.onDragStart(event));
+        section.addEventListener('dragover', (event) => this.onDragOver(event));
+        section.addEventListener('drop', (event) => event.preventDefault());
+        section.addEventListener('dragend', (event) => this.onDragEnd(event));
     }
 
-    async onSubmit(event) {
-        const form = event.target;
+    onDragStart(event) {
+        this.dragged = event.target.closest?.('.playlist-songs li[draggable]') ?? null;
+        if (this.dragged) {
+            this.startItems = [...this.dragged.parentElement.children];
+            event.dataTransfer.effectAllowed = 'move';
+            this.dragged.classList.add('dragging');
+        }
+    }
+
+    /** Počas ťahania sa riadok presúva pred alebo za pieseň pod kurzorom. */
+    onDragOver(event) {
+        const target = event.target.closest('.playlist-songs li, .playlist-songs');
+        if (!this.dragged || !target) {
+            return;
+        }
         event.preventDefault();
+        if (target.matches('li') && target !== this.dragged) {
+            const box = target.getBoundingClientRect();
+            const isBelow = event.clientY > box.top + box.height / 2;
+            target[isBelow ? 'after' : 'before'](this.dragged);
+        }
+    }
+
+    /** Po pustení sa nové miesto uloží, pri zrušení (Esc alebo pustenie mimo zoznamu) sa vráti pôvodné poradie. */
+    onDragEnd(event) {
+        const item = this.dragged;
+        this.dragged = null;
+        if (!item) {
+            return;
+        }
+        item.classList.remove('dragging');
+        const list = item.parentElement;
+        if (event.dataTransfer.dropEffect === 'none') {
+            list.replaceChildren(...this.startItems);
+            return;
+        }
+        const index = [...list.children].indexOf(item);
+        if (index !== this.startItems.indexOf(item)) {
+            // použije sa formulár šípky, len s iným cieľovým miestom
+            const form = item.querySelector('.playlist-move');
+            form.elements.index.value = index;
+            this.submit(form);
+        }
+    }
+
+    async submit(form) {
         try {
             await this.refresh(form);
         } catch (error) {
@@ -60,7 +112,7 @@ class PlaylistDetail {
         }
     }
 
-    /** Odošle formulár (výber, vyradenie, vrátenie, odobratie), z odpovede zoberie nový obsah zoznamu. */
+    /** Odošle formulár (výber, zmena poradia, vyradenie, vrátenie, odobratie), z odpovede zoberie nový obsah zoznamu. */
     async refresh(form) {
         const data = new URLSearchParams(new FormData(form));
         const response = form.method === 'get'

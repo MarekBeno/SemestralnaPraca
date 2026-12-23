@@ -18,6 +18,8 @@ class PlaylistSong extends Model
     protected ?string $addedAt = null;
     /** 1 = pieseň je dočasne vyradená z náhodného výberu, v zozname však ostáva. */
     protected ?int $isExcluded = 0;
+    /** Poradie piesne v zozname (od 1). */
+    protected ?int $position = 0;
 
     public function getSong(): ?Song
     {
@@ -53,6 +55,16 @@ class PlaylistSong extends Model
     public function setAddedAt(string $addedAt): void
     {
         $this->addedAt = $addedAt;
+    }
+
+    public function getPosition(): ?int
+    {
+        return $this->position;
+    }
+
+    public function setPosition(int $position): void
+    {
+        $this->position = $position;
     }
 
     public function isExcluded(): bool

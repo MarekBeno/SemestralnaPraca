@@ -119,6 +119,7 @@ class PlaylistController extends AppController
             $item->setPlaylistId($playlist->getId());
             $item->setSongId($song->getId());
             $item->setAddedAt(date('Y-m-d H:i:s'));
+            $item->setPosition($playlist->getNextPosition());
             $item->save();
         }
         return $this->respond($request, $playlist);
@@ -131,6 +132,19 @@ class PlaylistController extends AppController
         $playlist = $this->getOwnPlaylistOr403((int)$request->post('playlistId'));
         PlaylistSong::find($playlist->getId(), (int)$request->post('songId'))?->delete();
         return $this->respond($request, $playlist);
+    }
+
+    /** Zmení poradie: presunie pieseň na miesto podľa parametra index (0 = začiatok zoznamu). */
+    public function move(Request $request): Response
+    {
+        $this->requirePost($request);
+        $playlist = $this->getOwnPlaylistOr403((int)$request->post('playlistId'));
+        $songId = (int)$request->post('songId');
+        if (PlaylistSong::find($playlist->getId(), $songId) === null) {
+            throw new HttpException(404);
+        }
+        $playlist->moveSong($this->user, $songId, (int)$request->post('index'));
+        return $this->redirect($this->url('playlist.detail', ['id' => $playlist->getId()]));
     }
 
     /** Dočasne vyradí pieseň z náhodného výberu, alebo ju doň vráti (parameter excluded). */

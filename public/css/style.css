@@ -194,10 +194,15 @@ textarea{resize:vertical;min-height:6rem}
 .random-result div{flex:1;min-width:0;overflow-wrap:anywhere}
 .random-result strong{font-size:1.3rem}
 .restore-form{margin-top:.75rem}
+.playlist-songs .number{min-width:1.5rem;color:var(--muted);font-weight:700}
+.playlist-songs li[draggable]{cursor:grab}
+.playlist-songs li.dragging{opacity:.5}
+.playlist-songs .icon-btn{border:0;cursor:pointer;padding:0}
+.playlist-songs .icon-btn:disabled{opacity:.35;cursor:default}
 .playlist-songs .excluded strong{text-decoration:line-through;color:var(--muted)}
 @media (max-width:700px){
  .playlist-songs li{flex-wrap:wrap}
- .playlist-songs div{flex:1 0 100%}
+ .playlist-songs div{flex:1 0 calc(100% - 2.5rem)}
 }
 
 /* administrácia */
