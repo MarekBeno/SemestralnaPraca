@@ -9,6 +9,16 @@ class AuthForm {
         this.form = panel.querySelector('form');
         this.button = this.form.querySelector('button[type=submit]');
         this.form.addEventListener('submit', (event) => this.onSubmit(event));
+        // druhé heslo má iba registrácia
+        if (this.form.elements.password2) {
+            this.form.addEventListener('input', () => this.checkPasswords());
+        }
+    }
+
+    /** Pri rozdielnych heslách prehliadač formulár neodošle a zobrazí túto hlášku (server zhodu kontroluje tiež). */
+    checkPasswords() {
+        const {password, password2} = this.form.elements;
+        password2.setCustomValidity(password.value === password2.value ? '' : 'Heslá sa nezhodujú.');
     }
 
     async onSubmit(event) {
