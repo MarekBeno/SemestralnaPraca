@@ -22,6 +22,7 @@
         <?php endif ?>
 
         <form class="genre-form" method="post" action="<?= $link->url('genre.save') ?>">
+            <?= \App\Core\Csrf::field() ?>
             <input name="name" type="text" maxlength="50" required placeholder="Nový žáner" aria-label="Názov nového žánru">
             <button class="btn btn-primary" type="submit">Pridať</button>
         </form>
@@ -37,6 +38,7 @@
                         <tr>
                             <td>
                                 <form class="genre-form" method="post" action="<?= $link->url('genre.save') ?>">
+                                    <?= \App\Core\Csrf::field() ?>
                                     <input type="hidden" name="id" value="<?= $genre->getId() ?>">
                                     <input name="name" type="text" maxlength="50" required value="<?= e($genre->getName()) ?>" aria-label="Názov žánru <?= e($genre->getName()) ?>">
                                     <button class="btn btn-sm" type="submit">Uložiť</button>
@@ -46,6 +48,7 @@
                             <td>
                                 <?php if ($count === 0) : ?>
                                     <form class="actions" method="post" action="<?= $link->url('genre.delete') ?>">
+                                        <?= \App\Core\Csrf::field() ?>
                                         <input type="hidden" name="id" value="<?= $genre->getId() ?>">
                                         <button class="btn btn-sm" type="submit" aria-label="Zmazať <?= e($genre->getName()) ?>">Zmazať</button>
                                     </form>

@@ -2,13 +2,13 @@
 
 namespace App\Controllers;
 
+use App\Core\AppController;
 use App\Http\SheetUpload;
 use App\Models\Comment;
 use App\Models\Genre;
 use App\Models\Playlist;
 use App\Models\PlaylistSong;
 use App\Models\Song;
-use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -16,7 +16,7 @@ use Framework\Http\Responses\Response;
 /**
  * Správa piesní (CRUD): zoznam, detail, pridanie, úprava a zmazanie.
  */
-class SongController extends BaseController
+class SongController extends AppController
 {
     /** Akcie, ktoré smú vykonať iba prihlásení používatelia. Ostatné (zoznam, filter, detail) sú verejné. */
     private const PROTECTED_ACTIONS = ['mine', 'add', 'edit', 'save', 'delete'];
@@ -174,10 +174,6 @@ class SongController extends BaseController
     {
         if (!$request->isPost()) {
             throw new HttpException(405);
-        }
-        // pri prekročení limitu post_max_size PHP zahodí celý formulár, preto by chýbali všetky polia
-        if (count($request->post()) === 0) {
-            throw new HttpException(413, 'Odoslané súbory sú spolu príliš veľké.');
         }
 
         // id > 0 znamená úpravu existujúcej piesne, inak vytvárame novú

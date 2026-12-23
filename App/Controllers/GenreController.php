@@ -2,8 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Core\AppController;
 use App\Models\Genre;
-use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -12,7 +12,7 @@ use Framework\Http\Responses\Response;
  * Správa žánrov (CRUD), prístupná iba administrátorovi.
  * Vytvorené s pomocou AI (Claude).
  */
-class GenreController extends BaseController
+class GenreController extends AppController
 {
     public function authorize(Request $request, string $action): bool
     {

@@ -2,9 +2,9 @@
 
 namespace App\Controllers;
 
+use App\Core\AppController;
 use App\Models\Comment;
 use App\Models\Song;
-use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -13,7 +13,7 @@ use Framework\Http\Responses\Response;
  * Správa komentárov (pridanie, úprava, zmazanie). Komentáre nemajú vlastnú stránku,
  * zobrazujú sa a spravujú priamo na detaile piesne, ku ktorej patria (vzťah 1:N).
  */
-class CommentController extends BaseController
+class CommentController extends AppController
 {
     /** Pridávať, upravovať a mazať smie iba prihlásený používateľ. */
     private const PROTECTED_ACTIONS = ['save', 'delete'];

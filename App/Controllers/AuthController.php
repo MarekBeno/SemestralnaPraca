@@ -3,8 +3,9 @@
 namespace App\Controllers;
 
 use App\Configuration;
+use App\Core\AppController;
 use App\Models\User;
-use Framework\Core\BaseController;
+use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 
@@ -12,7 +13,7 @@ use Framework\Http\Responses\Response;
  * Prihlásenie, registrácia a odhlásenie používateľov.
  * Samotné overenie hesla robí App\Auth\DbAuthenticator, tu sa spracúvajú formuláre.
  */
-class AuthController extends BaseController
+class AuthController extends AppController
 {
     /** Prihlásenie, registrácia a odhlásenie sú dostupné každému. */
     public function authorize(Request $request, string $action): bool
@@ -78,9 +79,12 @@ class AuthController extends BaseController
         return $this->html(['errors' => $errors, 'username' => $username]);
     }
 
-    /** Odhlásenie: zruší session a vráti používateľa na zoznam piesní. */
+    /** Odhlásenie: zruší session a vráti používateľa na zoznam piesní. Povolené len metódou POST. */
     public function logout(Request $request): Response
     {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
         $this->app->getAuthenticator()->logout();
         return $this->redirect($this->url('song.index'));
     }

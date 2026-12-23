@@ -20,6 +20,7 @@
     <?php endif ?>
 
     <form method="post" action="<?= $link->url('song.save') ?>" enctype="multipart/form-data" id="song-form">
+        <?= \App\Core\Csrf::field() ?>
         <input type="hidden" name="id" value="<?= $song->getId() ?>">
         <input type="hidden" name="from" value="<?= e($from) ?>">
         <div class="field">
@@ -79,6 +80,7 @@
     <?php // formuláre sa nesmú vnárať, preto sú mazacie mimo hlavného a tlačidlá na ne odkazujú atribútom form ?>
     <?php foreach ($sheets as $sheet) : ?>
         <form class="sheet-delete" id="delete-sheet-<?= $sheet->getId() ?>" method="post" action="<?= $link->url('sheet.delete') ?>">
+            <?= \App\Core\Csrf::field() ?>
             <input type="hidden" name="id" value="<?= $sheet->getId() ?>">
             <input type="hidden" name="from" value="<?= e($from) ?>">
         </form>

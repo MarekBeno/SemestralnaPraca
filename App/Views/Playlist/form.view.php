@@ -18,6 +18,7 @@ $isNew = $playlist->getId() === null;
     <?php endif ?>
 
     <form method="post" action="<?= $link->url('playlist.save') ?>">
+        <?= \App\Core\Csrf::field() ?>
         <input type="hidden" name="id" value="<?= $playlist->getId() ?>">
         <div class="field">
             <label for="name">Názov</label>

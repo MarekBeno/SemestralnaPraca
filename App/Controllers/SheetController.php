@@ -2,10 +2,10 @@
 
 namespace App\Controllers;
 
+use App\Core\AppController;
 use App\Http\FileResponse;
 use App\Models\Sheet;
 use App\Models\Song;
-use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -14,7 +14,7 @@ use Framework\Http\Responses\Response;
  * Súbory s notami: zobrazenie, stiahnutie a zmazanie. Nahrávajú sa cez formulár piesne (SongController::save).
  * Vytvorené s pomocou AI (Claude).
  */
-class SheetController extends BaseController
+class SheetController extends AppController
 {
     /** Zobraziť a stiahnuť noty verejnej piesne môže každý, mazať iba prihlásený používateľ. */
     public function authorize(Request $request, string $action): bool

@@ -21,6 +21,7 @@
     <p class="meta">Komentuješ ako <strong><?= e($user->getName()) ?></strong></p>
 
     <form method="post" action="<?= $link->url('comment.save') ?>">
+        <?= \App\Core\Csrf::field() ?>
         <input type="hidden" name="id" value="<?= $comment->getId() ?>">
         <input type="hidden" name="from" value="<?= e($from) ?>">
         <div class="field">

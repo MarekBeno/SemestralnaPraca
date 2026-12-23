@@ -2,10 +2,10 @@
 
 namespace App\Controllers;
 
+use App\Core\AppController;
 use App\Models\Playlist;
 use App\Models\PlaylistSong;
 use App\Models\Song;
-use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -14,7 +14,7 @@ use Framework\Http\Responses\Response;
  * Zoznamy piesní: prehľad, detail, vytvorenie, úprava, zmazanie a zaraďovanie piesní.
  * Vytvorené s pomocou AI (Claude).
  */
-class PlaylistController extends BaseController
+class PlaylistController extends AppController
 {
     /** Prehľad a detail sú verejné (súkromný zoznam stráži detail), ostatné vyžaduje prihlásenie. */
     private const PUBLIC_ACTIONS = ['index', 'detail'];

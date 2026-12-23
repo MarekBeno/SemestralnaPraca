@@ -16,6 +16,7 @@
     <?php endif ?>
 
     <form method="post" action="<?= $link->url('auth.register') ?>">
+        <?= \App\Core\Csrf::field() ?>
         <div class="field">
             <label for="username">Používateľské meno</label>
             <input id="username" name="username" type="text" minlength="3" maxlength="30" required autofocus

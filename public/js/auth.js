@@ -16,6 +16,9 @@ class AuthForm {
         this.button.disabled = true;
         try {
             const response = await fetch(this.form.action, {method: 'POST', body: new URLSearchParams(new FormData(this.form))});
+            if (!response.ok) {
+                throw new Error('Server vrátil chybu ' + response.status);
+            }
             // úspech: server presmeroval mimo prihlasovacích stránok (kontrolér už nie je auth)
             if (new URL(response.url).searchParams.get('c') !== 'auth') {
                 window.location.href = response.url;

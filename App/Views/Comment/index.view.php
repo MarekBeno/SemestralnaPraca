@@ -29,6 +29,7 @@
                     <span class="avatar"><?= e(mb_strtoupper(mb_substr($comment->getAuthor(), 0, 2))) ?></span>
                     <?php if ($editing) : ?>
                         <form class="comment-edit" method="post" action="<?= $link->url('comment.save') ?>">
+                            <?= \App\Core\Csrf::field() ?>
                             <input type="hidden" name="id" value="<?= $comment->getId() ?>">
                             <input type="hidden" name="from" value="index">
                             <strong><?= e($comment->getAuthor()) ?></strong>
@@ -50,6 +51,7 @@
                         </div>
                         <div class="comment-actions">
                             <form class="inline-form" method="post" action="<?= $link->url('comment.delete') ?>">
+                                <?= \App\Core\Csrf::field() ?>
                                 <input type="hidden" name="id" value="<?= $comment->getId() ?>">
                                 <input type="hidden" name="from" value="index">
                                 <button class="btn btn-sm btn-primary" type="submit">Áno</button>

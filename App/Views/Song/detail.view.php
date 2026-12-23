@@ -20,6 +20,7 @@
   <a class="btn" href="<?= $link->url('song.edit', ['id' => $song->getId(), 'from' => 'detail']) ?>">Upraviť pieseň</a>
   <?php endif ?>
   <form class="inline-form" method="post" action="<?= $link->url('song.delete') ?>">
+    <?= \App\Core\Csrf::field() ?>
     <input type="hidden" name="id" value="<?= $song->getId() ?>">
     <button class="btn" type="submit">Zmazať pieseň</button>
    </form>
@@ -40,6 +41,7 @@
   <?php if (count($sheets) > 0 && !$song->isOwnedBy($user) && $song->canBeDeletedBy($user)) : ?>
    <?php // vlastník maže noty vo formulári piesne, administrátor tu ?>
    <form class="sheet-moderate" method="post" action="<?= $link->url('sheet.delete') ?>">
+    <?= \App\Core\Csrf::field() ?>
     <input type="hidden" name="id" value="<?= $sheets[$page - 1]->getId() ?>">
     <button class="btn btn-sm" type="submit">Zmazať túto stranu nôt</button>
    </form>
@@ -67,6 +69,7 @@
    <?php endif ?>
    <?php if (count($playlists) > 0) : ?>
     <form class="playlist-add" id="playlist-add" method="post" action="<?= $link->url('playlist.addSong') ?>">
+     <?= \App\Core\Csrf::field() ?>
      <input type="hidden" name="songId" value="<?= $song->getId() ?>">
      <select name="playlistId" required aria-label="Vybrať zoznam">
       <option value="">Vybrať zoznam</option>
@@ -89,6 +92,7 @@
  <h2>Komentáre (<?= count($comments) ?>)</h2>
  <?php if ($user->isLoggedIn()) : ?>
  <form class="comment-form" method="post" action="<?= $link->url('comment.save') ?>">
+  <?= \App\Core\Csrf::field() ?>
   <input type="hidden" name="songId" value="<?= $song->getId() ?>">
   <input type="hidden" name="from" value="detail">
   <input type="text" name="text" maxlength="500" required placeholder="Napíš komentár..." aria-label="Nový komentár">
@@ -105,6 +109,7 @@
     <span class="avatar"><?= e(mb_strtoupper(mb_substr($comment->getAuthor(), 0, 2))) ?></span>
     <?php if ($editing) : ?>
      <form class="comment-edit" method="post" action="<?= $link->url('comment.save') ?>">
+      <?= \App\Core\Csrf::field() ?>
       <input type="hidden" name="id" value="<?= $comment->getId() ?>">
       <input type="hidden" name="songId" value="<?= $song->getId() ?>">
       <input type="hidden" name="from" value="detail">
@@ -122,6 +127,7 @@
      </div>
      <div class="comment-actions">
       <form class="inline-form" method="post" action="<?= $link->url('comment.delete') ?>">
+       <?= \App\Core\Csrf::field() ?>
        <input type="hidden" name="id" value="<?= $comment->getId() ?>">
        <input type="hidden" name="from" value="detail">
        <button class="btn btn-sm btn-primary" type="submit">Áno</button>

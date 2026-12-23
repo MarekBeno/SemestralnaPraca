@@ -22,6 +22,7 @@
 <div id="song-library"
      data-filter-url="<?= e($link->url('song.filter', $mine ? ['mine' => 1] : [])) ?>"
      data-delete-url="<?= e($link->url('song.delete')) ?>"
+     data-csrf="<?= \App\Core\Csrf::token() ?>"
      data-page-size="<?= $pageSize ?>"
      data-total="<?= $total ?>">
 
@@ -75,6 +76,7 @@
                         <?php endif ?>
                         <?php if ($song->canBeDeletedBy($user)) : ?>
                             <form class="inline-form" method="post" action="<?= $link->url('song.delete') ?>">
+                                <?= \App\Core\Csrf::field() ?>
                                 <input type="hidden" name="id" value="<?= $song->getId() ?>">
                                 <button class="btn btn-sm" type="submit">Zmazať</button>
                             </form>

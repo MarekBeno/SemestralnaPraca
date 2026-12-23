@@ -39,6 +39,7 @@ if ($user->isLoggedIn()) {
                             <div class="card-actions">
                                 <a class="btn btn-sm" href="<?= $link->url('playlist.edit', ['id' => $playlist->getId()]) ?>">Upraviť</a>
                                 <form class="inline-form playlist-delete" method="post" action="<?= $link->url('playlist.delete') ?>">
+                                    <?= \App\Core\Csrf::field() ?>
                                     <input type="hidden" name="id" value="<?= $playlist->getId() ?>">
                                     <button class="btn btn-sm" type="submit">Zmazať</button>
                                 </form>

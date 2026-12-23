@@ -32,8 +32,9 @@ class SongApi {
 
 /** Vytvára DOM prvky kariet piesní (text sa vkladá cez textContent, takže je bezpečný). */
 class SongCardRenderer {
-    constructor(deleteUrl) {
+    constructor(deleteUrl, csrfToken) {
         this.deleteUrl = deleteUrl;
+        this.csrfToken = csrfToken;
     }
 
     /** Pomocná funkcia na vytvorenie prvku s triedou a textom. */
@@ -91,14 +92,18 @@ class SongCardRenderer {
         const form = this.create('form', 'inline-form');
         form.method = 'post';
         form.action = this.deleteUrl;
-        const id = this.create('input');
-        id.type = 'hidden';
-        id.name = 'id';
-        id.value = song.id;
         const button = this.create('button', 'btn btn-sm', 'Zmazať');
         button.type = 'submit';
-        form.append(id, button);
+        form.append(this.createHidden('csrfToken', this.csrfToken), this.createHidden('id', song.id), button);
         return form;
+    }
+
+    createHidden(name, value) {
+        const input = this.create('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        return input;
     }
 }
 
@@ -107,7 +112,7 @@ class SongLibrary {
     constructor(root) {
         this.root = root;
         this.api = new SongApi(root.dataset.filterUrl);
-        this.renderer = new SongCardRenderer(root.dataset.deleteUrl);
+        this.renderer = new SongCardRenderer(root.dataset.deleteUrl, root.dataset.csrf);
         this.grid = root.querySelector('#song-grid');
         this.status = root.querySelector('#song-status');
         this.empty = root.querySelector('#song-empty');

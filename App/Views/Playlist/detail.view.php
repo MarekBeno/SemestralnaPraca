@@ -27,6 +27,7 @@ $excludedCount = count(array_filter($items, fn($item) => $item->isExcluded()));
                 <a class="btn" href="<?= $link->url('playlist.edit', ['id' => $playlist->getId()]) ?>">Upraviť zoznam</a>
             <?php endif ?>
             <form class="inline-form playlist-delete" method="post" action="<?= $link->url('playlist.delete') ?>">
+                <?= \App\Core\Csrf::field() ?>
                 <input type="hidden" name="id" value="<?= $playlist->getId() ?>">
                 <button class="btn" type="submit">Zmazať zoznam</button>
             </form>
@@ -65,6 +66,7 @@ $excludedCount = count(array_filter($items, fn($item) => $item->isExcluded()));
             </div>
             <?php if ($isOwner) : ?>
                 <form class="inline-form" method="post" action="<?= $link->url('playlist.exclude') ?>">
+                    <?= \App\Core\Csrf::field() ?>
                     <input type="hidden" name="playlistId" value="<?= $playlist->getId() ?>">
                     <input type="hidden" name="songId" value="<?= $picked->getId() ?>">
                     <input type="hidden" name="excluded" value="1">
@@ -84,6 +86,7 @@ $excludedCount = count(array_filter($items, fn($item) => $item->isExcluded()));
     <p class="meta">Vytvoril: <?= e($playlist->getAuthor()) ?> &bull; Počet piesní: <?= count($items) ?></p>
     <?php if ($isOwner && $excludedCount > 0) : ?>
         <form class="restore-form" method="post" action="<?= $link->url('playlist.restore') ?>">
+            <?= \App\Core\Csrf::field() ?>
             <input type="hidden" name="playlistId" value="<?= $playlist->getId() ?>">
             <button class="btn btn-sm" type="submit">Vrátiť všetky vyradené (<?= $excludedCount ?>)</button>
         </form>
@@ -103,12 +106,14 @@ $excludedCount = count(array_filter($items, fn($item) => $item->isExcluded()));
                 <?php endif ?>
                 <?php if ($isOwner) : ?>
                     <form class="inline-form" method="post" action="<?= $link->url('playlist.exclude') ?>">
+                        <?= \App\Core\Csrf::field() ?>
                         <input type="hidden" name="playlistId" value="<?= $playlist->getId() ?>">
                         <input type="hidden" name="songId" value="<?= $song->getId() ?>">
                         <input type="hidden" name="excluded" value="<?= $item->isExcluded() ? 0 : 1 ?>">
                         <button class="btn btn-sm" type="submit" aria-label="<?= $item->isExcluded() ? 'Vrátiť do výberu' : 'Vyradiť z výberu' ?> – <?= e($song->getTitle()) ?>"><?= $item->isExcluded() ? 'Vrátiť' : 'Vyradiť' ?></button>
                     </form>
                     <form class="inline-form" method="post" action="<?= $link->url('playlist.removeSong') ?>">
+                        <?= \App\Core\Csrf::field() ?>
                         <input type="hidden" name="playlistId" value="<?= $playlist->getId() ?>">
                         <input type="hidden" name="songId" value="<?= $song->getId() ?>">
                         <button class="btn btn-sm" type="submit" aria-label="Odobrať <?= e($song->getTitle()) ?>">Odobrať</button>

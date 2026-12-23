@@ -2,14 +2,14 @@
 
 namespace App\Controllers;
 
-use Framework\Core\BaseController;
+use App\Core\AppController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 
 /**
  * Úvodná stránka aplikácie MusicList.
  */
-class HomeController extends BaseController
+class HomeController extends AppController
 {
     public function authorize(Request $request, string $action): bool
     {

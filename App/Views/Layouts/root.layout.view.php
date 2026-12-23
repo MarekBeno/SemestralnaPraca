@@ -52,7 +52,10 @@ $active = fn(string $controller) => $current === $controller ? ' aria-current="p
         <div class="auth">
             <?php if ($user->isLoggedIn()) { ?>
                 <span class="user"><span class="avatar"><?= e(mb_strtoupper(mb_substr($user->getName(), 0, 2))) ?></span><?= e($user->getName()) ?></span>
-                <a class="btn btn-cream" href="<?= $link->url('auth.logout') ?>">Odhlásiť sa</a>
+                <form class="inline-form" method="post" action="<?= $link->url('auth.logout') ?>">
+                    <?= \App\Core\Csrf::field() ?>
+                    <button class="btn btn-cream" type="submit">Odhlásiť sa</button>
+                </form>
             <?php } else { ?>
                 <a class="btn btn-cream" href="<?= $link->url('auth.login') ?>">Prihlásiť sa</a>
                 <a class="btn btn-light" href="<?= $link->url('auth.register') ?>">Registrovať sa</a>

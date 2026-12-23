@@ -35,12 +35,14 @@
                                         <?php if ($account->getId() === $deleteId) : ?>
                                             <span>Zmazať účet aj s obsahom?</span>
                                             <form class="inline-form" method="post" action="<?= $link->url('admin.delete') ?>">
+                                                <?= \App\Core\Csrf::field() ?>
                                                 <input type="hidden" name="id" value="<?= $account->getId() ?>">
                                                 <button class="btn btn-sm btn-primary" type="submit">Áno</button>
                                             </form>
                                             <a class="btn btn-sm" href="<?= $link->url('admin.index') ?>">Nie</a>
                                         <?php else : ?>
                                             <form class="inline-form" method="post" action="<?= $link->url('admin.block') ?>">
+                                                <?= \App\Core\Csrf::field() ?>
                                                 <input type="hidden" name="id" value="<?= $account->getId() ?>">
                                                 <input type="hidden" name="blocked" value="<?= $account->isBlocked() ? 0 : 1 ?>">
                                                 <button class="btn btn-sm" type="submit"><?= $account->isBlocked() ? 'Odblokovať' : 'Zablokovať' ?></button>
