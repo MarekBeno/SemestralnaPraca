@@ -143,12 +143,14 @@ $isOwner = $playlist->isOwnedBy($user);
             </li>
         <?php endforeach ?>
     </ol>
-    <p class="empty"<?= count($items) > 0 ? ' hidden' : '' ?>>
-        Zoznam je prázdny.
-        <?php if ($isOwner) : ?>
-            Piesne doň pridáš na <a class="text-link" href="<?= $link->url('song.index') ?>">detaile piesne</a>.
-        <?php endif ?>
-    </p>
+    <?php if (count($items) === 0) : ?>
+        <p class="empty">
+            Zoznam je prázdny.
+            <?php if ($isOwner) : ?>
+                Piesne doň pridáš na <a class="text-link" href="<?= $link->url('song.index') ?>">detaile piesne</a>.
+            <?php endif ?>
+        </p>
+    <?php endif ?>
 </section>
 </div>
 <script src="<?= \App\Core\Asset::url($link, 'js/playlists.js') ?>"></script>

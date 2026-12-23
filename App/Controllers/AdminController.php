@@ -88,9 +88,7 @@ class AdminController extends AppController
     /** Účet z odoslaného formulára. Administrátorov (ani sám seba) nemožno blokovať ani zmazať. */
     private function getManagedUser(Request $request): User
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
+        $this->requirePost($request);
         $user = User::getOne((int)$request->post('id'));
         if ($user === null) {
             throw new HttpException(404);

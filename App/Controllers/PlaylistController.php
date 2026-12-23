@@ -120,7 +120,7 @@ class PlaylistController extends AppController
             return $this->formView($playlist, $errors);
         }
         $playlist->save();
-        return $this->redirect($this->url('playlist.detail', ['id' => $playlist->getId()]));
+        return $this->redirectToDetail($playlist);
     }
 
     /** Zmazanie zoznamu. Piesne ostanú, zmaže sa iba ich zaradenie (ON DELETE CASCADE). */
@@ -157,7 +157,10 @@ class PlaylistController extends AppController
             $item->setPosition($playlist->getNextPosition());
             $item->save();
         }
-        return $this->respond($request, $playlist);
+        if ($request->wantsJson()) {
+            return $this->json(['name' => $playlist->getName()]);
+        }
+        return $this->redirectToDetail($playlist);
     }
 
     /** Odoberie pieseň z vlastného zoznamu (samotná pieseň ostane). */
@@ -165,8 +168,11 @@ class PlaylistController extends AppController
     {
         $this->requirePost($request);
         $playlist = $this->getOwnPlaylistOr403((int)$request->post('playlistId'));
-        PlaylistSong::find($playlist->getId(), (int)$request->post('songId'))?->delete();
-        return $this->respond($request, $playlist);
+        $item = PlaylistSong::find($playlist->getId(), (int)$request->post('songId'));
+        if ($item !== null) {
+            $item->delete();
+        }
+        return $this->redirectToDetail($playlist);
     }
 
     /** Zmení poradie: presunie pieseň na miesto podľa parametra index (0 = začiatok zoznamu). */
@@ -179,7 +185,7 @@ class PlaylistController extends AppController
             throw new HttpException(404);
         }
         $playlist->moveSong($this->user, $songId, (int)$request->post('index'));
-        return $this->redirect($this->url('playlist.detail', ['id' => $playlist->getId()]));
+        return $this->redirectToDetail($playlist);
     }
 
     /** Dočasne vyradí pieseň z náhodného výberu, alebo ju doň vráti (parameter excluded). */
@@ -210,30 +216,17 @@ class PlaylistController extends AppController
             $item->setIsExcluded(false);
             $item->save();
         }
-        return $this->redirect($this->url('playlist.detail', ['id' => $playlist->getId()]));
+        return $this->redirectToDetail($playlist);
     }
 
-    private function respond(Request $request, Playlist $playlist): Response
+    private function redirectToDetail(Playlist $playlist): Response
     {
-        if ($request->wantsJson()) {
-            return $this->json([
-                'name' => $playlist->getName(),
-                'count' => count($playlist->getItems($this->user)),
-            ]);
-        }
         return $this->redirect($this->url('playlist.detail', ['id' => $playlist->getId()]));
     }
 
     private function formView(Playlist $playlist, array $errors): Response
     {
         return $this->html(['playlist' => $playlist, 'errors' => $errors], 'form');
-    }
-
-    private function requirePost(Request $request): void
-    {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
     }
 
     private function getPlaylistOr404(int $id): Playlist

@@ -102,7 +102,6 @@
  <form class="comment-form" method="post" action="<?= $link->url('comment.save') ?>">
   <?= \App\Core\Csrf::field() ?>
   <input type="hidden" name="songId" value="<?= $song->getId() ?>">
-  <input type="hidden" name="from" value="detail">
   <input type="text" name="text" maxlength="500" required placeholder="Napíš komentár..." aria-label="Nový komentár">
   <button class="btn btn-primary" type="submit">Odoslať</button>
  </form>
@@ -119,8 +118,6 @@
      <form class="comment-edit" method="post" action="<?= $link->url('comment.save') ?>">
       <?= \App\Core\Csrf::field() ?>
       <input type="hidden" name="id" value="<?= $comment->getId() ?>">
-      <input type="hidden" name="songId" value="<?= $song->getId() ?>">
-      <input type="hidden" name="from" value="detail">
       <strong><?= e($comment->getAuthor()) ?></strong>
       <textarea name="text" rows="1" maxlength="500" required aria-label="Upraviť komentár"><?= e($comment->getText()) ?></textarea>
       <div class="comment-actions">
@@ -137,7 +134,6 @@
       <form class="inline-form" method="post" action="<?= $link->url('comment.delete') ?>">
        <?= \App\Core\Csrf::field() ?>
        <input type="hidden" name="id" value="<?= $comment->getId() ?>">
-       <input type="hidden" name="from" value="detail">
        <button class="btn btn-sm btn-primary" type="submit">Áno</button>
       </form>
       <a class="btn btn-sm" href="<?= $link->url('song.detail', ['id' => $song->getId()]) ?>">Nie</a>

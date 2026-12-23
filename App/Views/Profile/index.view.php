@@ -15,13 +15,8 @@
     </dl>
 
     <h2>Zmena hesla</h2>
-    <?php if (count($errors) > 0) : ?>
-        <div class="alert" role="alert">
-            <?php foreach ($errors as $error) : ?>
-                <div><?= e($error) ?></div>
-            <?php endforeach ?>
-        </div>
-    <?php elseif ($changed) : ?>
+    <?php require __DIR__ . '/../errors.view.php' ?>
+    <?php if ($changed) : ?>
         <div class="alert" role="status">Heslo bolo zmenené.</div>
     <?php endif ?>
 

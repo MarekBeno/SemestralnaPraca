@@ -60,7 +60,6 @@ class SongController extends AppController
             'songs' => Song::getAll($where, $params, self::SORTS['newest'], self::PAGE_SIZE),
             'total' => Song::getCount($where, $params),
             'mine' => $mine,
-            'pageSize' => self::PAGE_SIZE,
             'tonalities' => Song::TONALITIES,
             'genres' => Genre::getAll(orderBy: '`name` asc'),
         ], 'index');
@@ -185,9 +184,7 @@ class SongController extends AppController
     /** Spracovanie formulára: uloží novú pieseň, alebo upraví existujúcu. */
     public function save(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
+        $this->requirePost($request);
 
         // id > 0 znamená úpravu existujúcej piesne, inak vytvárame novú
         $id = (int)$request->post('id');
@@ -220,9 +217,7 @@ class SongController extends AppController
     /** Zmazanie piesne (Delete), povolené len metódou POST. */
     public function delete(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
+        $this->requirePost($request);
         $song = $this->getSongOr404((int)$request->post('id'));
         if (!$song->canBeDeletedBy($this->user)) {
             throw new HttpException(403);

@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Core\AppController;
 use App\Models\User;
-use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 
@@ -26,9 +25,7 @@ class ProfileController extends AppController
     /** Zmena hesla: treba zadať aj súčasné heslo, aby ho nezmenil niekto pri nezamknutom počítači. */
     public function password(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
+        $this->requirePost($request);
         // mení sa vždy účet prihláseného používateľa, id sa z formulára neberie
         $account = $this->getAccount();
         $password = (string)$request->post('password');

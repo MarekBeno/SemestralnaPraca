@@ -5,6 +5,7 @@ namespace App\Core;
 use Framework\Core\App;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
+use Framework\Http\Request;
 
 /**
  * Spoločný predok kontrolérov aplikácie. Pred každou akciou skontroluje CSRF token, takže sa na kontrolu
@@ -28,6 +29,14 @@ abstract class AppController extends BaseController
         }
         if (!Csrf::isValid($request->post())) {
             throw new HttpException(403, 'Platnosť formulára vypršala. Vráť sa späť, obnov stránku a skús to znova.');
+        }
+    }
+
+    /** Akcie, ktoré menia dáta, sú povolené iba metódou POST, inak chyba 405. */
+    protected function requirePost(Request $request): void
+    {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
         }
     }
 

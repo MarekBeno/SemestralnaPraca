@@ -11,13 +11,7 @@
 <section class="card panel form-panel" aria-label="Formulár piesne">
     <h1><?= $song->getId() ? 'Úprava piesne' : 'Nová pieseň' ?></h1>
 
-    <?php if (count($errors) > 0) : ?>
-        <div class="alert" role="alert">
-            <?php foreach ($errors as $error) : ?>
-                <div><?= e($error) ?></div>
-            <?php endforeach ?>
-        </div>
-    <?php endif ?>
+    <?php require __DIR__ . '/../errors.view.php' ?>
 
     <form method="post" action="<?= $link->url('song.save') ?>" enctype="multipart/form-data" id="song-form">
         <?= \App\Core\Csrf::field() ?>

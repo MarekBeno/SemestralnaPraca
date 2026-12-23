@@ -3,7 +3,6 @@
 /** @var \App\Models\Song[] $songs */
 /** @var int $total */
 /** @var bool $mine */
-/** @var int $pageSize */
 /** @var array $tonalities */
 /** @var \App\Models\Genre[] $genres */
 /** @var \Framework\Support\LinkGenerator $link */
@@ -25,7 +24,6 @@ $withActions = true; // pre kartu piesne
      data-filter-url="<?= e($link->url('song.filter', $mine ? ['mine' => 1] : [])) ?>"
      data-delete-url="<?= e($link->url('song.delete')) ?>"
      data-csrf="<?= \App\Core\Csrf::token() ?>"
-     data-page-size="<?= $pageSize ?>"
      data-total="<?= $total ?>">
 
     <section class="card filters" aria-label="Filtrovanie piesní">

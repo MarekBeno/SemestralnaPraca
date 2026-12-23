@@ -5,7 +5,6 @@ namespace App\Controllers;
 use App\Configuration;
 use App\Core\AppController;
 use App\Models\User;
-use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 
@@ -82,9 +81,7 @@ class AuthController extends AppController
     /** Odhlásenie: zruší session a vráti používateľa na zoznam piesní. Povolené len metódou POST. */
     public function logout(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
+        $this->requirePost($request);
         $this->app->getAuthenticator()->logout();
         return $this->redirect($this->url('song.index'));
     }

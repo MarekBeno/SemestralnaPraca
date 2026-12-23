@@ -13,13 +13,7 @@
 
 <div id="admin">
     <section class="card panel" aria-label="Správa žánrov">
-        <?php if (count($errors) > 0) : ?>
-            <div class="alert" role="alert">
-                <?php foreach ($errors as $error) : ?>
-                    <div><?= e($error) ?></div>
-                <?php endforeach ?>
-            </div>
-        <?php endif ?>
+        <?php require __DIR__ . '/../errors.view.php' ?>
 
         <form class="genre-form" method="post" action="<?= $link->url('genre.save') ?>">
             <?= \App\Core\Csrf::field() ?>

@@ -33,9 +33,7 @@ class CommentController extends AppController
     /** Spracovanie formulára z detailu piesne: uloží nový komentár, alebo upraví existujúci. */
     public function save(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
+        $this->requirePost($request);
 
         $id = (int)$request->post('id');
         $comment = $id > 0 ? $this->getOwnComment($id) : new Comment();
@@ -58,9 +56,7 @@ class CommentController extends AppController
     /** Zmazanie komentára (Delete), povolené len metódou POST. */
     public function delete(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
+        $this->requirePost($request);
         $comment = $this->getCommentOr404((int)$request->post('id'));
         if (!$comment->canBeDeletedBy($this->user)) {
             throw new HttpException(403);

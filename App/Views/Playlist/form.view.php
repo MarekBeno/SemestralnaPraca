@@ -9,13 +9,7 @@ $isNew = $playlist->getId() === null;
 <section class="card panel form-panel" aria-label="Formulár zoznamu">
     <h1><?= $isNew ? 'Nový zoznam' : 'Úprava zoznamu' ?></h1>
 
-    <?php if (count($errors) > 0) : ?>
-        <div class="alert" role="alert">
-            <?php foreach ($errors as $error) : ?>
-                <div><?= e($error) ?></div>
-            <?php endforeach ?>
-        </div>
-    <?php endif ?>
+    <?php require __DIR__ . '/../errors.view.php' ?>
 
     <form method="post" action="<?= $link->url('playlist.save') ?>">
         <?= \App\Core\Csrf::field() ?>

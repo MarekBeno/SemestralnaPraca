@@ -28,9 +28,7 @@ class GenreController extends AppController
     /** Pridá nový žáner, alebo premenuje existujúci (ak formulár pošle id). */
     public function save(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
+        $this->requirePost($request);
         $id = (int)$request->post('id');
         $genre = $id > 0 ? $this->getGenreOr404($id) : new Genre();
         $genre->setName(trim((string)$request->post('name')));
@@ -46,9 +44,7 @@ class GenreController extends AppController
     /** Zmaže žáner, ktorý nepoužíva žiadna pieseň. */
     public function delete(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
+        $this->requirePost($request);
         $genre = $this->getGenreOr404((int)$request->post('id'));
         if ($genre->getSongCount() > 0) {
             return $this->listView(['Žáner „' . $genre->getName() . '“ používajú piesne, preto sa nedá zmazať.']);

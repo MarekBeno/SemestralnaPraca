@@ -72,9 +72,7 @@ class SheetController extends AppController
     /** Zmazanie súboru s notami, povolené len metódou POST vlastníkovi piesne alebo administrátorovi. */
     public function delete(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
+        $this->requirePost($request);
         $sheet = Sheet::getOne((int)$request->post('id'));
         if ($sheet === null) {
             throw new HttpException(404);
