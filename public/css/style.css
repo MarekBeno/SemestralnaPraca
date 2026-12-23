@@ -47,6 +47,7 @@ input,select,textarea{font:inherit;color:var(--deep);padding:0.5625rem 0.875rem;
 .main-nav a[aria-current=page]{font-weight:700;border-color:light-dark(#a6b0de,#a9b8ff)}
 .auth{display:flex;gap:0.75rem;align-items:center}
 .user{display:flex;align-items:center;gap:0.625rem;font-weight:600}
+.auth a.user:hover{text-decoration:underline}
 .avatar{width:2.25rem;height:2.25rem;border-radius:50%;background:var(--lav);color:var(--deep);display:grid;place-items:center;font-size:.8rem;font-weight:700}
 .theme-toggle{flex:none;width:2.375rem;height:2.375rem;padding:0;border:0;border-radius:.5rem;background:none;color:var(--cream);cursor:pointer}
 .theme-toggle .sun,:root[data-theme=dark] .theme-toggle .moon{display:none}

@@ -97,15 +97,6 @@ class AuthController extends AppController
         } elseif (User::findByUsername($username) !== null) {
             $errors[] = 'Toto používateľské meno je už obsadené.';
         }
-        if (strlen($password) < 6) {
-            $errors[] = 'Heslo musí mať aspoň 6 znakov.';
-        } elseif (strlen($password) > 72) {
-            // bcrypt spracuje najviac 72 bajtov, dlhšie heslo by sa potichu orezalo
-            $errors[] = 'Heslo môže mať najviac 72 znakov.';
-        }
-        if ($password !== $password2) {
-            $errors[] = 'Heslá sa nezhodujú.';
-        }
-        return $errors;
+        return array_merge($errors, User::validatePassword($password, $password2));
     }
 }

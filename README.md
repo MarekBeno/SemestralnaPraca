@@ -58,6 +58,10 @@ pridá komentár k verejnej piesni, upraví alebo vymaže svoj komentár
 
 náhodne vyberie pieseň zo zoznamu podľa žánru a tóniny a dočasne ju vyradí
 
+zmení poradie piesní v zozname a stiahne zoznam ako CSV
+
+zobrazí si profil a zmení si heslo
+
 zobrazí si zoznam svojich piesní a zoznamov
 
 
@@ -85,7 +89,7 @@ sheets - nahraný súbor s notami. Atribúty: id, songId (FK), name, storedName,
 
 playlists - zoznam piesní používateľa. Atribúty: id, name, isPublic, userId (FK).
 
-playlist_songs - asociačná tabuľka, rozklad vzťahu M:N medzi zoznamami a piesňami. Atribúty: id, playlistId (FK), songId (FK), addedAt, isExcluded (pieseň je dočasne vyradená z náhodného výberu).
+playlist_songs - asociačná tabuľka, rozklad vzťahu M:N medzi zoznamami a piesňami. Atribúty: id, playlistId (FK), songId (FK), addedAt, isExcluded (pieseň je dočasne vyradená z náhodného výberu), position (poradie v zozname).
 
 
 ## Vzťahy medzi entitami
@@ -119,11 +123,13 @@ Formulár piesne (pridať/upraviť) - údaje o piesni, viditeľnosť a nahrávan
 
 Zoznamy - vlastné zoznamy a verejné zoznamy ostatných používateľov.
 
-Detail zoznamu - piesne v zozname, ich odoberanie, náhodný výber a dočasné vyradenie.
+Detail zoznamu - piesne v zozname, ich poradie a odoberanie, náhodný výber, dočasné vyradenie a export do CSV.
 
 Formulár zoznamu (pridať/upraviť) - názov a nastavenie verejný/súkromný.
 
 Prihlásenie a registrácia - formuláre pre autentifikáciu a vytvorenie účtu.
+
+Profil - údaje o účte a zmena hesla.
 
 Administrácia - správa používateľov (blokovanie, odstránenie), najnovšie komentáre a správa žánrov (prístupné len pre admina).
 
@@ -157,6 +163,14 @@ responzívny dizajn (mobil aj desktop)
 
 svetlý a tmavý režim s prepínačom, predvolene podľa nastavenia systému
 
+nahrávanie nôt pretiahnutím myšou do formulára
+
+zmena poradia piesní v zozname (pretiahnutím alebo šípkami)
+
+export zoznamu piesní do CSV
+
+profil používateľa so zmenou hesla
+
 spustenie v prostredí Docker s automatickým importom ukážkových dát
 
 náhodný výber piesne podľa zvolených kritérií (žáner, tónina) a jej dočasné vyradenie zo zoznamu
@@ -175,8 +189,6 @@ zobrazenie nôt v prekrývacom okne priamo z domovskej stránky
 
 podpora PDF súborov s notami
 
-zmena poradia piesní v zozname
+obnova zabudnutého hesla
 
-profil používateľa so zmenou hesla, obnova zabudnutého hesla
-
-export zoznamu piesní do PDF alebo CSV
+export zoznamu piesní do PDF

@@ -1,5 +1,5 @@
 /**
- * Prihlásenie a registrácia bez opätovného načítania stránky.
+ * Prihlásenie, registrácia a zmena hesla bez opätovného načítania stránky.
  * Formulár sa odošle na pozadí. Pri chybe sa zmení len chybová hláška nad formulárom, takže ostanú
  * zachované všetky vyplnené údaje vrátane hesiel. Pri úspechu sa používateľ presmeruje na novú stránku.
  */
@@ -9,7 +9,7 @@ class AuthForm {
         this.form = panel.querySelector('form');
         this.button = this.form.querySelector('button[type=submit]');
         this.form.addEventListener('submit', (event) => this.onSubmit(event));
-        // druhé heslo má iba registrácia
+        // druhé heslo má registrácia a zmena hesla
         if (this.form.elements.password2) {
             this.form.addEventListener('input', () => this.checkPasswords());
         }
@@ -29,8 +29,8 @@ class AuthForm {
             if (!response.ok) {
                 throw new Error('Server vrátil chybu ' + response.status);
             }
-            // úspech: server presmeroval mimo prihlasovacích stránok (kontrolér už nie je auth)
-            if (new URL(response.url).searchParams.get('c') !== 'auth') {
+            // server presmeruje iba po úspechu, pri chybe vráti znova stránku s formulárom
+            if (response.redirected) {
                 window.location.href = response.url;
                 return;
             }

@@ -90,6 +90,31 @@ class User extends Model
         $this->passwordHash = password_hash($password, PASSWORD_DEFAULT);
     }
 
+    /** Zhoduje sa zadané heslo s uloženým hashom? */
+    public function hasPassword(string $password): bool
+    {
+        return password_verify($password, $this->passwordHash);
+    }
+
+    /**
+     * Pravidlá pre nové heslo, rovnaké pri registrácii aj pri zmene hesla.
+     * @return string[] chybové hlášky
+     */
+    public static function validatePassword(string $password, string $password2): array
+    {
+        $errors = [];
+        if (strlen($password) < 6) {
+            $errors[] = 'Heslo musí mať aspoň 6 znakov.';
+        } elseif (strlen($password) > 72) {
+            // bcrypt spracuje najviac 72 bajtov, dlhšie heslo by sa potichu orezalo
+            $errors[] = 'Heslo môže mať najviac 72 znakov.';
+        }
+        if ($password !== $password2) {
+            $errors[] = 'Heslá sa nezhodujú.';
+        }
+        return $errors;
+    }
+
     public function getRole(): ?string
     {
         return $this->role;

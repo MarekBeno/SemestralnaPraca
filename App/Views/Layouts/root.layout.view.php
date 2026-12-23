@@ -51,7 +51,7 @@ $active = fn(string $controller) => $current === $controller ? ' aria-current="p
                 <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
             </button>
             <?php if ($user->isLoggedIn()) { ?>
-                <span class="user"><span class="avatar"><?= e(mb_strtoupper(mb_substr($user->getName(), 0, 2))) ?></span><?= e($user->getName()) ?></span>
+                <a class="user" href="<?= $link->url('profile.index') ?>" title="Profil a zmena hesla"><span class="avatar"><?= e(mb_strtoupper(mb_substr($user->getName(), 0, 2))) ?></span><?= e($user->getName()) ?></a>
                 <form class="inline-form" method="post" action="<?= $link->url('auth.logout') ?>">
                     <?= \App\Core\Csrf::field() ?>
                     <button class="btn btn-cream" type="submit">Odhlásiť sa</button>
