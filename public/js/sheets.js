@@ -12,15 +12,14 @@ class SheetViewer {
     }
 
     async onClick(event) {
-        const link = event.target.closest('.pager a[href]');
+        const link = event.target.closest('.pager a');
         if (!link) {
             return;
         }
         event.preventDefault();
         try {
-            const response = await fetch(link.href);
-            const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
-            this.section.innerHTML = doc.getElementById('sheets').innerHTML;
+            const fresh = await loadPart(link.href, {}, '#sheets');
+            this.section.innerHTML = fresh.innerHTML;
             // adresa zodpovedá zobrazenej strane, takže sa dá obnoviť alebo poslať ďalej
             history.replaceState(null, '', link.href);
         } catch (error) {

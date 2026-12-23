@@ -33,13 +33,7 @@ class CommentSection {
     async send(url, options, fallback) {
         this.busy = true;
         try {
-            const response = await fetch(url, options);
-            const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
-            const fresh = doc.getElementById('comments');
-            if (!response.ok || !fresh) {
-                fallback();
-                return;
-            }
+            const fresh = await loadPart(url, options, '#comments');
             this.section.innerHTML = fresh.innerHTML;
             this.focusFirstField();
         } catch (error) {

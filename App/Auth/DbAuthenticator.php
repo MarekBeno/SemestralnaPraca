@@ -60,11 +60,15 @@ class DbAuthenticator extends SessionAuthenticator
     public function getUser(): AppUser
     {
         if ($this->currentUser === null) {
+            $this->currentUser = new AppUser(); // neprihlásený
             $sessionUser = parent::getUser();
-            $user = $sessionUser->isLoggedIn() ? User::getOne($sessionUser->getId()) : null;
-            $this->currentUser = $user === null || $user->isBlocked()
-                ? new AppUser()
-                : new AppUser(new AppIdentity($user->getId(), $user->getUsername(), $user->getRole()));
+            if ($sessionUser->isLoggedIn()) {
+                $user = User::getOne($sessionUser->getId());
+                if ($user !== null && !$user->isBlocked()) {
+                    $identity = new AppIdentity($user->getId(), $user->getUsername(), $user->getRole());
+                    $this->currentUser = new AppUser($identity);
+                }
+            }
         }
         return $this->currentUser;
     }

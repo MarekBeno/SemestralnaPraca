@@ -15,7 +15,10 @@ class Csrf
     /** Token aktuálnej session, pri prvom použití sa vygeneruje. */
     public static function token(): string
     {
-        return $_SESSION[self::SESSION_KEY] ??= bin2hex(random_bytes(32));
+        if (!isset($_SESSION[self::SESSION_KEY])) {
+            $_SESSION[self::SESSION_KEY] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION[self::SESSION_KEY];
     }
 
     /** Skryté pole do formulára (token má iba znaky 0-9 a a-f, preto ho netreba escapovať). */

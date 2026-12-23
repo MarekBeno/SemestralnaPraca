@@ -30,4 +30,13 @@ abstract class AppController extends BaseController
             throw new HttpException(403, 'Platnosť formulára vypršala. Vráť sa späť, obnov stránku a skús to znova.');
         }
     }
+
+    /** Id prihláseného používateľa. Návštevník má 0, ktorá žiadnemu používateľovi nepatrí. */
+    protected function getUserId(): int
+    {
+        if ($this->user->isLoggedIn()) {
+            return $this->user->getId();
+        }
+        return 0;
+    }
 }

@@ -29,7 +29,9 @@ class User extends Model
     {
         $sheets = [];
         foreach ($this->getSongs() as $song) {
-            array_push($sheets, ...$song->getSheets());
+            foreach ($song->getSheets() as $sheet) {
+                $sheets[] = $sheet;
+            }
         }
         parent::delete();
         foreach ($sheets as $sheet) {

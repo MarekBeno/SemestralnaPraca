@@ -50,7 +50,7 @@ class AuthForm {
             current.remove();
         }
         if (fresh) {
-            this.form.before(document.importNode(fresh, true));
+            this.form.before(fresh);
         }
     }
 }

@@ -23,14 +23,10 @@ class AdminPanel {
 
     /** Odošle požiadavku a vymení obsah, pri chybe použije bežné odoslanie. */
     async send(url, options, fallback) {
-        const request = ++this.lastRequest;
+        this.lastRequest++;
+        const request = this.lastRequest;
         try {
-            const response = await fetch(url, options);
-            const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
-            const fresh = doc.getElementById('admin');
-            if (!response.ok || !fresh) {
-                throw new Error('Neočakávaná odpoveď servera');
-            }
+            const fresh = await loadPart(url, options, '#admin');
             // pri rýchlom písaní môže staršia odpoveď prísť neskôr, vtedy sa ignoruje
             if (request !== this.lastRequest) {
                 return;

@@ -2,7 +2,10 @@
 
 /** @var \App\Models\Playlist $playlist */
 /** @var \App\Models\PlaylistSong[] $items */
-/** @var string $genre */
+/** @var string[] $genres žánre a tóniny piesní v zozname */
+/** @var string[] $tonalities */
+/** @var int $excludedCount počet vyradených piesní */
+/** @var string $genre zvolený žáner a tónina */
 /** @var string $tonality */
 /** @var bool $wasPicked */
 /** @var \App\Models\Song|null $picked */
@@ -10,13 +13,6 @@
 /** @var \Framework\Auth\AppUser $user */
 
 $isOwner = $playlist->isOwnedBy($user);
-
-// vo výbere sa ponúkajú iba žánre a tóniny, ktoré v zozname naozaj sú
-$genres = array_unique(array_map(fn($item) => $item->getSong()->getGenre(), $items));
-$tonalities = array_unique(array_map(fn($item) => $item->getSong()->getTonality(), $items));
-sort($genres);
-sort($tonalities);
-$excludedCount = count(array_filter($items, fn($item) => $item->isExcluded()));
 ?>
 <div class="page-title">
     <h1><?= e($playlist->getName()) ?></h1>
@@ -112,17 +108,24 @@ $excludedCount = count(array_filter($items, fn($item) => $item->isExcluded()));
                     </a>
                 <?php endif ?>
                 <?php if ($isOwner) : ?>
-                    <?php foreach (['hore' => $index - 1, 'dole' => $index + 1] as $direction => $target) : ?>
-                        <form class="inline-form playlist-move" method="post" action="<?= $link->url('playlist.move') ?>">
-                            <?= \App\Core\Csrf::field() ?>
-                            <input type="hidden" name="playlistId" value="<?= $playlist->getId() ?>">
-                            <input type="hidden" name="songId" value="<?= $song->getId() ?>">
-                            <input type="hidden" name="index" value="<?= $target ?>">
-                            <button class="icon-btn" type="submit" aria-label="Posunúť <?= $direction ?> – <?= e($song->getTitle()) ?>" <?= $target < 0 || $target >= count($items) ? 'disabled' : '' ?>>
-                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="<?= $direction === 'hore' ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6' ?>"/></svg>
-                            </button>
-                        </form>
-                    <?php endforeach ?>
+                    <form class="inline-form playlist-move" method="post" action="<?= $link->url('playlist.move') ?>">
+                        <?= \App\Core\Csrf::field() ?>
+                        <input type="hidden" name="playlistId" value="<?= $playlist->getId() ?>">
+                        <input type="hidden" name="songId" value="<?= $song->getId() ?>">
+                        <input type="hidden" name="index" value="<?= $index - 1 ?>">
+                        <button class="icon-btn" type="submit" aria-label="Posunúť hore – <?= e($song->getTitle()) ?>" <?= $index === 0 ? 'disabled' : '' ?>>
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                        </button>
+                    </form>
+                    <form class="inline-form playlist-move" method="post" action="<?= $link->url('playlist.move') ?>">
+                        <?= \App\Core\Csrf::field() ?>
+                        <input type="hidden" name="playlistId" value="<?= $playlist->getId() ?>">
+                        <input type="hidden" name="songId" value="<?= $song->getId() ?>">
+                        <input type="hidden" name="index" value="<?= $index + 1 ?>">
+                        <button class="icon-btn" type="submit" aria-label="Posunúť dole – <?= e($song->getTitle()) ?>" <?= $index === count($items) - 1 ? 'disabled' : '' ?>>
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+                        </button>
+                    </form>
                     <form class="inline-form" method="post" action="<?= $link->url('playlist.exclude') ?>">
                         <?= \App\Core\Csrf::field() ?>
                         <input type="hidden" name="playlistId" value="<?= $playlist->getId() ?>">

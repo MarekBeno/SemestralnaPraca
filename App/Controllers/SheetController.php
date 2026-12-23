@@ -46,7 +46,12 @@ class SheetController extends AppController
         }
         $this->requireVisible($song);
         // súbor, ktorý na disku chýba, sa preskočí
-        $sheets = array_values(array_filter($song->getSheets(), fn(Sheet $sheet) => is_file($sheet->getPath())));
+        $sheets = [];
+        foreach ($song->getSheets() as $sheet) {
+            if (is_file($sheet->getPath())) {
+                $sheets[] = $sheet;
+            }
+        }
         if (count($sheets) === 0) {
             throw new HttpException(404);
         }

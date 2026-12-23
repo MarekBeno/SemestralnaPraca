@@ -28,9 +28,9 @@ class PlaylistController extends AppController
     /** Prehľad: vlastné zoznamy prihláseného používateľa a verejné zoznamy ostatných. */
     public function index(Request $request): Response
     {
-        $userId = $this->user->isLoggedIn() ? $this->user->getId() : 0;
+        $userId = $this->getUserId();
         return $this->html([
-            'mine' => $userId > 0 ? Playlist::getAll('`userId` = ?', [$userId], '`name` asc') : [],
+            'mine' => Playlist::getAll('`userId` = ?', [$userId], '`name` asc'),
             'public' => Playlist::getAll('`isPublic` = 1 AND `userId` <> ?', [$userId], '`name` asc'),
         ]);
     }
@@ -42,13 +42,38 @@ class PlaylistController extends AppController
         $genre = (string)$request->value('genre');
         $tonality = (string)$request->value('tonality');
         $wasPicked = $request->value('pick') === '1';
+        $picked = null;
+        if ($wasPicked) {
+            $picked = $playlist->pickRandom($this->user, $genre, $tonality);
+        }
+
+        // vo výbere sa ponúkajú iba žánre a tóniny, ktoré v zozname naozaj sú
+        $items = $playlist->getItems($this->user);
+        $genres = [];
+        $tonalities = [];
+        $excludedCount = 0;
+        foreach ($items as $item) {
+            $genres[] = $item->getSong()->getGenre();
+            $tonalities[] = $item->getSong()->getTonality();
+            if ($item->isExcluded()) {
+                $excludedCount++;
+            }
+        }
+        $genres = array_unique($genres);
+        $tonalities = array_unique($tonalities);
+        sort($genres);
+        sort($tonalities);
+
         return $this->html([
             'playlist' => $playlist,
-            'items' => $playlist->getItems($this->user),
+            'items' => $items,
+            'genres' => $genres,
+            'tonalities' => $tonalities,
+            'excludedCount' => $excludedCount,
             'genre' => $genre,
             'tonality' => $tonality,
             'wasPicked' => $wasPicked,
-            'picked' => $wasPicked ? $playlist->pickRandom($this->user, $genre, $tonality) : null,
+            'picked' => $picked,
         ]);
     }
 

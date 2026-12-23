@@ -23,16 +23,22 @@ class CsvResponse extends Response
         // značka BOM: Excel podľa nej zistí kódovanie UTF-8 a zobrazí správne diakritiku
         fwrite($output, "\u{FEFF}");
         foreach ($this->rows as $row) {
+            $cells = [];
+            foreach ($row as $value) {
+                $cells[] = self::escapeFormula((string)$value);
+            }
             // slovenský Excel oddeľuje stĺpce bodkočiarkou
-            fputcsv($output, array_map(self::escapeFormula(...), $row), ';', '"', '');
+            fputcsv($output, $cells, ';', '"', '');
         }
         fclose($output);
     }
 
     /** Text začínajúci znakom = + - @ by Excel spustil ako vzorec, apostrof z neho spraví obyčajný text. */
-    private static function escapeFormula(mixed $value): string
+    private static function escapeFormula(string $text): string
     {
-        $text = (string)$value;
-        return preg_match('/^[=+\-@\t\r]/', $text) ? "'" . $text : $text;
+        if (preg_match('/^[=+\-@\t\r]/', $text)) {
+            return "'" . $text;
+        }
+        return $text;
     }
 }

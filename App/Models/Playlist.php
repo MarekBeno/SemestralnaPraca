@@ -34,42 +34,58 @@ class Playlist extends Model
      */
     public function getItems(AppUser $user): array
     {
-        return array_values(array_filter(
-            $this->getSortedItems(),
-            fn(PlaylistSong $item) => $item->getSong()->isVisibleTo($user)
-        ));
-    }
-
-    /** @return PlaylistSong[] všetky položky zoradené podľa poradia */
-    private function getSortedItems(): array
-    {
-        $items = $this->getAllRelated(PlaylistSong::class);
-        usort($items, fn(PlaylistSong $a, PlaylistSong $b) => $a->getPosition() <=> $b->getPosition());
-        return $items;
+        $items = PlaylistSong::getAll('`playlistId` = ?', [$this->id], '`position` asc');
+        $visible = [];
+        foreach ($items as $item) {
+            if ($item->getSong()->isVisibleTo($user)) {
+                $visible[] = $item;
+            }
+        }
+        return $visible;
     }
 
     /** Poradie pre novú pieseň, teda koniec zoznamu. */
     public function getNextPosition(): int
     {
-        $items = $this->getSortedItems();
-        return count($items) > 0 ? end($items)->getPosition() + 1 : 1;
+        $last = PlaylistSong::getAll('`playlistId` = ?', [$this->id], '`position` desc', 1);
+        if (count($last) === 0) {
+            return 1;
+        }
+        return $last[0]->getPosition() + 1;
     }
 
-    /** Presunie pieseň na zadané miesto (0 = začiatok) medzi piesňami, ktoré používateľ vidí, a prečísluje zoznam. */
+    /** Presunie pieseň na zadané miesto (0 = začiatok) a ostatné piesne prečísluje. */
     public function moveSong(AppUser $user, int $songId, int $index): void
     {
-        $visible = $this->getItems($user);
-        $isMoved = fn(PlaylistSong $item) => $item->getSongId() === $songId;
-        $moved = array_values(array_filter($visible, $isMoved));
-        $order = array_values(array_filter($visible, fn(PlaylistSong $item) => !$isMoved($item)));
-        array_splice($order, max(0, $index), 0, $moved);
-
-        // piesne, ktoré používateľ nevidí (cudzie súkromné), ostanú na konci
-        $hidden = array_filter($this->getSortedItems(), fn(PlaylistSong $item) => !in_array($item, $visible, true));
-        foreach (array_merge($order, $hidden) as $i => $item) {
-            $item->setPosition($i + 1);
-            $item->save();
+        // presúvanú pieseň oddelíme od ostatných
+        $moved = null;
+        $others = [];
+        foreach ($this->getItems($user) as $item) {
+            if ($item->getSongId() === $songId) {
+                $moved = $item;
+            } else {
+                $others[] = $item;
+            }
         }
+        if ($moved === null) {
+            return;
+        }
+
+        // miesto mimo zoznamu upravíme na začiatok alebo koniec
+        $index = max(0, min($index, count($others)));
+
+        // ostatné piesne očíslujeme a na mieste $index necháme voľné číslo pre presúvanú
+        $position = 1;
+        foreach ($others as $i => $item) {
+            if ($i === $index) {
+                $position++;
+            }
+            $item->setPosition($position);
+            $item->save();
+            $position++;
+        }
+        $moved->setPosition($index + 1);
+        $moved->save();
     }
 
     /**
@@ -80,14 +96,22 @@ class Playlist extends Model
         $songs = [];
         foreach ($this->getItems($user) as $item) {
             $song = $item->getSong();
-            if (!$item->isExcluded()
-                && ($genre === '' || $song->getGenre() === $genre)
-                && ($tonality === '' || $song->getTonality() === $tonality)
-            ) {
-                $songs[] = $song;
+            if ($item->isExcluded()) {
+                continue;
             }
+            if ($genre !== '' && $song->getGenre() !== $genre) {
+                continue;
+            }
+            if ($tonality !== '' && $song->getTonality() !== $tonality) {
+                continue;
+            }
+            $songs[] = $song;
         }
-        return count($songs) > 0 ? $songs[random_int(0, count($songs) - 1)] : null;
+
+        if (count($songs) === 0) {
+            return null;
+        }
+        return $songs[array_rand($songs)];
     }
 
     public function getId(): ?int

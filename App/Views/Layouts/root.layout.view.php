@@ -25,6 +25,7 @@ $active = fn(string $controller) => $current === $controller ? ' aria-current="p
     <link rel="icon" type="image/svg+xml" href="<?= $link->asset('favicons/favicon.svg') ?>">
     <link rel="stylesheet" href="<?= \App\Core\Asset::url($link, 'css/style.css') ?>">
     <script src="<?= \App\Core\Asset::url($link, 'js/theme.js') ?>"></script>
+    <script src="<?= \App\Core\Asset::url($link, 'js/page.js') ?>"></script>
 </head>
 <body>
 <header class="site-header">

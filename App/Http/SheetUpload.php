@@ -25,17 +25,20 @@ class SheetUpload
         if ($data === null || !is_array($data['name'])) {
             return;
         }
-        foreach (array_keys($data['name']) as $i) {
+        foreach ($data['name'] as $i => $name) {
             // formulár bez vybraného súboru pošle jednu prázdnu položku
-            if ($data['error'][$i] !== UPLOAD_ERR_NO_FILE) {
-                $this->files[] = new UploadedFile([
-                    'name' => $data['name'][$i],
-                    'type' => $data['type'][$i],
-                    'size' => $data['size'][$i],
-                    'tmp_name' => $data['tmp_name'][$i],
-                    'error' => $data['error'][$i],
-                ]);
+            if ($data['error'][$i] === UPLOAD_ERR_NO_FILE) {
+                continue;
             }
+            // údaje jedného súboru v tvare, aký čaká trieda UploadedFile
+            $file = [
+                'name' => $name,
+                'type' => $data['type'][$i],
+                'size' => $data['size'][$i],
+                'tmp_name' => $data['tmp_name'][$i],
+                'error' => $data['error'][$i],
+            ];
+            $this->files[] = new UploadedFile($file);
         }
     }
 
@@ -71,10 +74,13 @@ class SheetUpload
             $extension = Sheet::TYPES[$type];
             // názov na disku je náhodný, takže názov od používateľa neovplyvní cestu k súboru
             $storedName = bin2hex(random_bytes(16)) . '.' . $extension;
+            // názov pre používateľa: pôvodný bez prípony, skrátený na 90 znakov
+            $name = pathinfo($file->getName(), PATHINFO_FILENAME);
+            $name = mb_substr($name, 0, 90);
 
             $sheet = new Sheet();
             $sheet->setSongId($songId);
-            $sheet->setName(mb_substr(pathinfo($file->getName(), PATHINFO_FILENAME), 0, 90) . '.' . $extension);
+            $sheet->setName($name . '.' . $extension);
             $sheet->setStoredName($storedName);
             $sheet->setType($type);
 
@@ -90,6 +96,9 @@ class SheetUpload
     {
         $info = @getimagesize($file->getFileTempPath());
         $type = $info['mime'] ?? '';
-        return isset(Sheet::TYPES[$type]) ? $type : null;
+        if (isset(Sheet::TYPES[$type])) {
+            return $type;
+        }
+        return null;
     }
 }

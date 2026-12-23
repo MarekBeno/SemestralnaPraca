@@ -17,7 +17,9 @@ class SongApi {
         }
         this.controller = new AbortController();
         const url = new URL(this.filterUrl, window.location.href);
-        Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+        for (const key in params) {
+            url.searchParams.set(key, params[key]);
+        }
 
         const response = await fetch(url, {
             signal: this.controller.signal,
@@ -179,7 +181,9 @@ class SongLibrary {
 
     async fetchSongs(offset, replace) {
         try {
-            const data = await this.api.load({...this.getFilters(), offset});
+            const filters = this.getFilters();
+            filters.offset = offset;
+            const data = await this.api.load(filters);
             if (replace) {
                 this.grid.replaceChildren();
             }

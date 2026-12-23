@@ -60,7 +60,11 @@ class PlaylistDetail {
     }
 
     onDragStart(event) {
-        this.dragged = event.target.closest?.('.playlist-songs li[draggable]') ?? null;
+        // ťahať sa dá aj označený text, ktorý nie je prvok stránky
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+        this.dragged = event.target.closest('.playlist-songs li[draggable]');
         if (this.dragged) {
             this.startItems = [...this.dragged.parentElement.children];
             event.dataTransfer.effectAllowed = 'move';
@@ -78,7 +82,11 @@ class PlaylistDetail {
         if (target.matches('li') && target !== this.dragged) {
             const box = target.getBoundingClientRect();
             const isBelow = event.clientY > box.top + box.height / 2;
-            target[isBelow ? 'after' : 'before'](this.dragged);
+            if (isBelow) {
+                target.after(this.dragged);
+            } else {
+                target.before(this.dragged);
+            }
         }
     }
 
@@ -115,14 +123,13 @@ class PlaylistDetail {
     /** Odošle formulár (výber, zmena poradia, vyradenie, vrátenie, odobratie), z odpovede zoberie nový obsah zoznamu. */
     async refresh(form) {
         const data = new URLSearchParams(new FormData(form));
-        const response = form.method === 'get'
-            ? await fetch('?' + data)
-            : await fetch(form.action, {method: 'POST', body: data});
-        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
-        const fresh = doc.getElementById('playlist');
-        if (!response.ok || !fresh) {
-            throw new Error('Zoznam sa nepodarilo načítať');
+        let url = form.action;
+        let options = {method: 'POST', body: data};
+        if (form.method === 'get') {
+            url = '?' + data;
+            options = {};
         }
+        const fresh = await loadPart(url, options, '#playlist');
         this.section.innerHTML = fresh.innerHTML;
     }
 }

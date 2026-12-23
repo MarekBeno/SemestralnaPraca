@@ -14,8 +14,11 @@ class ThemeSwitch {
 
     /** Nastaví na stránke uloženú voľbu, a ak žiadna nie je, režim systému. */
     apply() {
-        const saved = localStorage.getItem(ThemeSwitch.KEY);
-        this.root.dataset.theme = saved ?? (this.system.matches ? 'dark' : 'light');
+        let theme = localStorage.getItem(ThemeSwitch.KEY);
+        if (theme === null) {
+            theme = this.system.matches ? 'dark' : 'light';
+        }
+        this.root.dataset.theme = theme;
         this.updateButton();
     }
 

@@ -13,6 +13,10 @@ class Asset
     public static function url(LinkGenerator $link, string $path): string
     {
         $file = dirname(__DIR__, 2) . '/public/' . $path;
-        return $link->asset($path) . (is_file($file) ? '?v=' . filemtime($file) : '');
+        $url = $link->asset($path);
+        if (is_file($file)) {
+            $url .= '?v=' . filemtime($file);
+        }
+        return $url;
     }
 }

@@ -48,9 +48,17 @@
   <?php endif ?>
   <?php if (count($sheets) > 1) : ?>
    <div class="pager">
-    <a class="btn btn-sm<?= $page > 1 ? '' : ' disabled' ?>" <?= $page > 1 ? 'href="' . e($link->url('song.detail', ['id' => $song->getId(), 'page' => $page - 1])) . '"' : 'aria-disabled="true"' ?>>Predchádzajúca</a>
+    <?php if ($page > 1) : ?>
+     <a class="btn btn-sm" href="<?= $link->url('song.detail', ['id' => $song->getId(), 'page' => $page - 1]) ?>">Predchádzajúca</a>
+    <?php else : ?>
+     <span class="btn btn-sm disabled">Predchádzajúca</span>
+    <?php endif ?>
     <span aria-live="polite">Strana <?= $page ?> z <?= count($sheets) ?></span>
-    <a class="btn btn-sm<?= $page < count($sheets) ? '' : ' disabled' ?>" <?= $page < count($sheets) ? 'href="' . e($link->url('song.detail', ['id' => $song->getId(), 'page' => $page + 1])) . '"' : 'aria-disabled="true"' ?>>Ďalšia</a>
+    <?php if ($page < count($sheets)) : ?>
+     <a class="btn btn-sm" href="<?= $link->url('song.detail', ['id' => $song->getId(), 'page' => $page + 1]) ?>">Ďalšia</a>
+    <?php else : ?>
+     <span class="btn btn-sm disabled">Ďalšia</span>
+    <?php endif ?>
    </div>
   <?php endif ?>
  </section>

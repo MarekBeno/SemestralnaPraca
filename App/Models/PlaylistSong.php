@@ -29,7 +29,8 @@ class PlaylistSong extends Model
     /** Nájde zaradenie konkrétnej piesne v konkrétnom zozname. */
     public static function find(int $playlistId, int $songId): ?PlaylistSong
     {
-        return self::getAll('`playlistId` = ? AND `songId` = ?', [$playlistId, $songId])[0] ?? null;
+        $items = self::getAll('`playlistId` = ? AND `songId` = ?', [$playlistId, $songId]);
+        return $items[0] ?? null;
     }
 
     public function getPlaylistId(): ?int

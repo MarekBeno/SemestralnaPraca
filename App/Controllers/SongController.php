@@ -54,7 +54,8 @@ class SongController extends AppController
 
     private function libraryView(bool $mine): Response
     {
-        [$where, $params] = $this->visibleSongs($mine);
+        $where = $this->visibleWhere($mine);
+        $params = [$this->getUserId()];
         return $this->html([
             'songs' => Song::getAll($where, $params, self::SORTS['newest'], self::PAGE_SIZE),
             'total' => Song::getCount($where, $params),
@@ -66,14 +67,15 @@ class SongController extends AppController
     }
 
     /**
-     * Podmienka WHERE, ktorá vyberie len piesne, ktoré smie používateľ vidieť: verejné a vlastné, alebo iba vlastné.
-     * @return array{string, array} časť dotazu a jej parametre
+     * Podmienka WHERE pre piesne, ktoré smie používateľ vidieť: iba vlastné, alebo verejné a vlastné.
+     * Otáznik sa nahradí jeho id.
      */
-    private function visibleSongs(bool $mine): array
+    private function visibleWhere(bool $mine): string
     {
-        // návštevník má id 0, ktoré žiadnemu používateľovi nepatrí
-        $userId = $this->user->isLoggedIn() ? $this->user->getId() : 0;
-        return [$mine ? '`userId` = ?' : '(`isPublic` = 1 OR `userId` = ?)', [$userId]];
+        if ($mine) {
+            return '`userId` = ?';
+        }
+        return '(`isPublic` = 1 OR `userId` = ?)';
     }
 
     /**
@@ -82,23 +84,27 @@ class SongController extends AppController
      */
     public function filter(Request $request): Response
     {
-        [$visible, $params] = $this->visibleSongs($request->value('mine') === '1');
-        $where = [$visible];
+        // podmienky sa postupne pridávajú do poľa $where a ich hodnoty do $params
+        $where = [$this->visibleWhere($request->value('mine') === '1')];
+        $params = [$this->getUserId()];
 
         $q = trim((string)$request->value('q'));
         if ($q !== '') {
             // znaky % a _ v hľadanom texte escapujeme, aby sa brali doslovne
             $like = '%' . addcslashes($q, '%_\\') . '%';
             $where[] = '(`title` LIKE ? OR `userId` IN (SELECT `id` FROM `users` WHERE `username` LIKE ?))';
-            array_push($params, $like, $like);
+            $params[] = $like;
+            $params[] = $like;
         }
-        // pole formulára => stĺpec tabuľky
-        foreach (['tonality' => 'tonality', 'genre' => 'genreId'] as $field => $column) {
-            $value = trim((string)$request->value($field));
-            if ($value !== '') {
-                $where[] = "`$column` = ?";
-                $params[] = $value;
-            }
+        $tonality = trim((string)$request->value('tonality'));
+        if ($tonality !== '') {
+            $where[] = '`tonality` = ?';
+            $params[] = $tonality;
+        }
+        $genreId = (int)$request->value('genre');
+        if ($genreId > 0) {
+            $where[] = '`genreId` = ?';
+            $params[] = $genreId;
         }
         $whereSql = implode(' AND ', $where);
 
@@ -107,6 +113,11 @@ class SongController extends AppController
 
         $items = [];
         foreach (Song::getAll($whereSql, $params, $sort, self::PAGE_SIZE, $offset) as $song) {
+            // odkaz na stiahnutie nôt, null znamená, že pieseň žiadne nemá
+            $sheetsUrl = null;
+            if (count($song->getSheets()) > 0) {
+                $sheetsUrl = $this->url('sheet.download', ['songId' => $song->getId()]);
+            }
             $items[] = [
                 'id' => $song->getId(),
                 'title' => $song->getTitle(),
@@ -119,9 +130,7 @@ class SongController extends AppController
                 'canDelete' => $song->canBeDeletedBy($this->user),
                 'detailUrl' => $this->url('song.detail', ['id' => $song->getId()]),
                 'editUrl' => $this->url('song.edit', ['id' => $song->getId()]),
-                // odkaz na stiahnutie nôt, null znamená, že pieseň žiadne nemá
-                'sheetsUrl' => count($song->getSheets()) > 0
-                    ? $this->url('sheet.download', ['songId' => $song->getId()]) : null,
+                'sheetsUrl' => $sheetsUrl,
             ];
         }
         return $this->json(['items' => $items, 'total' => Song::getCount($whereSql, $params)]);
@@ -137,20 +146,24 @@ class SongController extends AppController
         // komentáre tejto piesne (vzťah 1:N cez cudzí kľúč songId)
         $comments = Comment::getAll('`songId` = ?', [$song->getId()], '`id` desc');
         $sheets = $song->getSheets();
-        // komentár, ktorý sa práve upravuje priamo v zozname (parameter edit)
+
+        // vlastné zoznamy do výberu „Pridať do zoznamu“ (návštevník má id 0, takže nemá žiadne)
+        $playlists = Playlist::getAll('`userId` = ?', [$this->getUserId()], '`name` asc');
+        // id zoznamov, v ktorých už pieseň je
+        $usedPlaylistIds = [];
+        foreach (PlaylistSong::getAll('`songId` = ?', [$song->getId()]) as $item) {
+            $usedPlaylistIds[] = $item->getPlaylistId();
+        }
+
         return $this->html([
             'song' => $song,
             'comments' => $comments,
-            // vlastné zoznamy do výberu „Pridať do zoznamu“ a id zoznamov, v ktorých už pieseň je
-            'playlists' => $this->user->isLoggedIn()
-                ? Playlist::getAll('`userId` = ?', [$this->user->getId()], '`name` asc') : [],
-            'usedPlaylistIds' => array_map(
-                fn(PlaylistSong $item) => $item->getPlaylistId(),
-                PlaylistSong::getAll('`songId` = ?', [$song->getId()])
-            ),
+            'playlists' => $playlists,
+            'usedPlaylistIds' => $usedPlaylistIds,
             'sheets' => $sheets,
             // zobrazená strana nôt (parameter page), vždy v rozsahu 1 až počet strán
             'page' => max(1, min(count($sheets), (int)$request->value('page'))),
+            // komentár, ktorý sa práve upravuje priamo v zozname (parameter edit)
             'editId' => (int)$request->value('edit'),
             // komentár, pri ktorom sa zobrazí otázka na potvrdenie zmazania (parameter confirmDelete)
             'deleteId' => (int)$request->value('confirmDelete'),
@@ -265,7 +278,13 @@ class SongController extends AppController
             $errors[] = 'Pole „Názov“ môže mať najviac 100 znakov.';
         }
         // tónina musí byť z povolených hodnôt a žáner musí existovať v databáze (formulár ich ponúka vo výbere)
-        if (!in_array($song->getTonality(), array_merge(...array_values(Song::TONALITIES)), true)) {
+        $tonalityExists = false;
+        foreach (Song::TONALITIES as $group) {
+            if (in_array($song->getTonality(), $group, true)) {
+                $tonalityExists = true;
+            }
+        }
+        if (!$tonalityExists) {
             $errors[] = 'Vyber tóninu zo zoznamu.';
         }
         if (Genre::getOne($song->getGenreId()) === null) {
