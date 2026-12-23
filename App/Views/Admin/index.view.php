@@ -2,6 +2,7 @@
 
 /** @var \App\Models\User[] $users */
 /** @var \App\Models\Comment[] $comments */
+/** @var string $q */
 /** @var int $deleteId */
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \Framework\Auth\AppUser $user */
@@ -12,6 +13,13 @@
         <a class="btn" href="<?= $link->url('genre.index') ?>">Spravovať žánre</a>
     </div>
 </div>
+
+<form class="card filters" id="user-search" method="get" action="?" role="search">
+    <input type="hidden" name="c" value="admin">
+    <strong>Používatelia</strong>
+    <input class="search" name="q" type="search" maxlength="30" placeholder="Vyhľadaj podľa mena..." aria-label="Vyhľadať používateľa" value="<?= e($q) ?>">
+    <button class="btn btn-sm" type="submit">Hľadať</button>
+</form>
 
 <div id="admin">
     <section class="card panel admin-section" aria-label="Používatelia">
@@ -37,17 +45,19 @@
                                             <form class="inline-form" method="post" action="<?= $link->url('admin.delete') ?>">
                                                 <?= \App\Core\Csrf::field() ?>
                                                 <input type="hidden" name="id" value="<?= $account->getId() ?>">
+                                                <input type="hidden" name="q" value="<?= e($q) ?>">
                                                 <button class="btn btn-sm btn-primary" type="submit">Áno</button>
                                             </form>
-                                            <a class="btn btn-sm" href="<?= $link->url('admin.index') ?>">Nie</a>
+                                            <a class="btn btn-sm" href="<?= $link->url('admin.index', ['q' => $q]) ?>">Nie</a>
                                         <?php else : ?>
                                             <form class="inline-form" method="post" action="<?= $link->url('admin.block') ?>">
                                                 <?= \App\Core\Csrf::field() ?>
                                                 <input type="hidden" name="id" value="<?= $account->getId() ?>">
+                                                <input type="hidden" name="q" value="<?= e($q) ?>">
                                                 <input type="hidden" name="blocked" value="<?= $account->isBlocked() ? 0 : 1 ?>">
                                                 <button class="btn btn-sm" type="submit"><?= $account->isBlocked() ? 'Odblokovať' : 'Zablokovať' ?></button>
                                             </form>
-                                            <a class="btn btn-sm" href="<?= $link->url('admin.index', ['confirmDelete' => $account->getId()]) ?>">Zmazať</a>
+                                            <a class="btn btn-sm" href="<?= $link->url('admin.index', ['q' => $q, 'confirmDelete' => $account->getId()]) ?>">Zmazať</a>
                                         <?php endif ?>
                                     </div>
                                 <?php endif ?>
@@ -57,6 +67,9 @@
                 </tbody>
             </table>
         </div>
+        <?php if (count($users) === 0) : ?>
+            <p class="empty">Hľadanému menu nezodpovedá žiadny používateľ.</p>
+        <?php endif ?>
     </section>
 
     <section class="card panel admin-section" aria-label="Najnovšie komentáre">
@@ -80,4 +93,4 @@
         </div>
     </section>
 </div>
-<script src="<?= $link->asset('js/admin.js') ?>"></script>
+<script src="<?= \App\Core\Asset::url($link, 'js/admin.js') ?>"></script>

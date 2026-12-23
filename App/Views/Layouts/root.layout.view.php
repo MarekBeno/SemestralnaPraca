@@ -23,8 +23,8 @@ $active = fn(string $controller) => $current === $controller ? ' aria-current="p
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= App\Configuration::APP_NAME ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= $link->asset('favicons/favicon.svg') ?>">
-    <link rel="stylesheet" href="<?= $link->asset('css/style.css') ?>">
-    <script src="<?= $link->asset('js/theme.js') ?>"></script>
+    <link rel="stylesheet" href="<?= \App\Core\Asset::url($link, 'css/style.css') ?>">
+    <script src="<?= \App\Core\Asset::url($link, 'js/theme.js') ?>"></script>
 </head>
 <body>
 <header class="site-header">

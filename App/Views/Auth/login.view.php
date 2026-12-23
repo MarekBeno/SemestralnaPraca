@@ -28,4 +28,4 @@
         </div>
     </form>
 </section>
-<script src="<?= $link->asset('js/auth.js') ?>"></script>
+<script src="<?= \App\Core\Asset::url($link, 'js/auth.js') ?>"></script>

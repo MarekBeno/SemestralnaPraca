@@ -40,14 +40,17 @@ class AdminController extends AppController
      * Displays the index page of the admin panel.
      *
      * This action requires authorization. It returns an HTML response for the admin dashboard or main page.
-     * Zobrazuje používateľov a najnovšie komentáre.
+     * Zobrazuje používateľov (dajú sa vyhľadať podľa mena, parameter q) a najnovšie komentáre.
      *
      * @return Response Returns a response object containing the rendered HTML.
      */
     public function index(Request $request): Response
     {
+        $q = trim((string)$request->value('q'));
         return $this->html([
-            'users' => User::getAll(orderBy: '`username` asc'),
+            // znaky % a _ v hľadanom mene escapujeme, aby sa brali doslovne; prázdne hľadanie nájde všetkých
+            'users' => User::getAll('`username` LIKE ?', ['%' . addcslashes($q, '%_\\') . '%'], '`username` asc'),
+            'q' => $q,
             // súkromné piesne administrátor nevidí, preto ani komentáre pri nich
             'comments' => Comment::getAll(
                 '`songId` IN (SELECT `id` FROM `songs` WHERE `isPublic` = 1)',
@@ -65,14 +68,21 @@ class AdminController extends AppController
         $user = $this->getManagedUser($request);
         $user->setIsBlocked($request->post('blocked') === '1');
         $user->save();
-        return $this->redirect($this->url('admin.index'));
+        return $this->redirectBack($request);
     }
 
     /** Zmaže účet so všetkým jeho obsahom, povolené len metódou POST. */
     public function delete(Request $request): Response
     {
         $this->getManagedUser($request)->delete();
-        return $this->redirect($this->url('admin.index'));
+        return $this->redirectBack($request);
+    }
+
+    /** Po akcii sa vrátime na prehľad s rovnakým vyhľadávaním. */
+    private function redirectBack(Request $request): Response
+    {
+        $q = trim((string)$request->post('q'));
+        return $this->redirect($this->url('admin.index', $q !== '' ? ['q' => $q] : []));
     }
 
     /** Účet z odoslaného formulára. Administrátorov (ani sám seba) nemožno blokovať ani zmazať. */

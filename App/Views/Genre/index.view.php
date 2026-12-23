@@ -61,4 +61,4 @@
         </div>
     </section>
 </div>
-<script src="<?= $link->asset('js/admin.js') ?>"></script>
+<script src="<?= \App\Core\Asset::url($link, 'js/admin.js') ?>"></script>

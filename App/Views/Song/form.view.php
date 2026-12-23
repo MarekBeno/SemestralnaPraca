@@ -86,4 +86,4 @@
         </form>
     <?php endforeach ?>
 </section>
-<script src="<?= $link->asset('js/sheets.js') ?>"></script>
+<script src="<?= \App\Core\Asset::url($link, 'js/sheets.js') ?>"></script>

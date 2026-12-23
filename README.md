@@ -63,7 +63,7 @@ zobrazí si zoznam svojich piesní a zoznamov
 
 Administrátor:
 
-zobrazí zoznam používateľov
+zobrazí zoznam používateľov a vyhľadá ich podľa mena
 
 odstráni nevhodnú pieseň, súbor, zoznam alebo komentár
 

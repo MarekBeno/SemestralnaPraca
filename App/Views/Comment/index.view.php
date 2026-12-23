@@ -81,4 +81,4 @@
         <p class="empty">Zatiaľ tu nie sú žiadne komentáre.</p>
     <?php endif ?>
 </section>
-<script src="<?= $link->asset('js/comments.js') ?>"></script>
+<script src="<?= \App\Core\Asset::url($link, 'js/comments.js') ?>"></script>

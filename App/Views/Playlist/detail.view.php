@@ -130,4 +130,4 @@ $excludedCount = count(array_filter($items, fn($item) => $item->isExcluded()));
     </p>
 </section>
 </div>
-<script src="<?= $link->asset('js/playlists.js') ?>"></script>
+<script src="<?= \App\Core\Asset::url($link, 'js/playlists.js') ?>"></script>

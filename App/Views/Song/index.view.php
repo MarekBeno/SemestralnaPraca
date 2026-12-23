@@ -69,4 +69,4 @@ $withActions = true; // pre kartu piesne
         <button class="btn" type="button">Načítaj ďalšie</button>
     </div>
 </div>
-<script src="<?= $link->asset('js/songs.js') ?>"></script>
+<script src="<?= \App\Core\Asset::url($link, 'js/songs.js') ?>"></script>

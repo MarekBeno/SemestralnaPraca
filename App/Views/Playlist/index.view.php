@@ -35,4 +35,4 @@ if ($user->isLoggedIn()) {
         </div>
     </section>
 <?php endforeach ?>
-<script src="<?= $link->asset('js/playlists.js') ?>"></script>
+<script src="<?= \App\Core\Asset::url($link, 'js/playlists.js') ?>"></script>

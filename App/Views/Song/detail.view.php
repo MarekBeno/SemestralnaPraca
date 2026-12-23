@@ -153,6 +153,6 @@
   <?php endforeach ?>
  </ul>
 </section>
-<script src="<?= $link->asset('js/comments.js') ?>"></script>
-<script src="<?= $link->asset('js/sheets.js') ?>"></script>
-<script src="<?= $link->asset('js/playlists.js') ?>"></script>
+<script src="<?= \App\Core\Asset::url($link, 'js/comments.js') ?>"></script>
+<script src="<?= \App\Core\Asset::url($link, 'js/sheets.js') ?>"></script>
+<script src="<?= \App\Core\Asset::url($link, 'js/playlists.js') ?>"></script>
