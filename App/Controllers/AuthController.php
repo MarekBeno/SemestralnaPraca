@@ -89,8 +89,8 @@ class AuthController extends AppController
     private function validateRegistration(string $username, string $password, string $password2): array
     {
         $errors = [];
-        if (!preg_match('/^[A-Za-z0-9_]{3,30}$/', $username)) {
-            $errors[] = 'Používateľské meno musí mať 3 až 30 znakov (písmená bez diakritiky, čísla alebo podčiarkovník).';
+        if (!preg_match('/^[A-Za-z0-9_]{3,15}$/', $username)) {
+            $errors[] = 'Používateľské meno musí mať 3 až 15 znakov (písmená bez diakritiky, čísla alebo podčiarkovník).';
         } elseif (User::findByUsername($username) !== null) {
             $errors[] = 'Toto používateľské meno je už obsadené.';
         }

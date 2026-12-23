@@ -12,8 +12,8 @@
     <form method="post" action="<?= $link->url('auth.register') ?>">
         <?= \App\Core\Csrf::field() ?>
         <div class="field">
-            <label for="username">Používateľské meno</label>
-            <input id="username" name="username" type="text" minlength="3" maxlength="30" required autofocus
+            <label for="username">Používateľské meno (3 až 15 znakov)</label>
+            <input id="username" name="username" type="text" minlength="3" maxlength="15" required autofocus
                    pattern="[A-Za-z0-9_]+" autocomplete="username" value="<?= e($username) ?>">
         </div>
         <div class="field">
