@@ -54,89 +54,76 @@ vytvorí, upraví a vymaže zoznam piesní a nastaví ho ako verejný alebo súk
 
 pridá pieseň do svojho zoznamu a odoberie ju z neho
 
-pridá komentár k verejnej piesni, upraví alebo vymaže svoj komentár
-
-náhodne vyberie pieseň zo zoznamu podľa žánru a tóniny a dočasne ju vyradí
-
-zmení poradie piesní v zozname a stiahne zoznam ako CSV
-
-zobrazí si profil a zmení si heslo
+pridá komentár k verejnej piesni a vymaže svoj komentár
 
 zobrazí si zoznam svojich piesní a zoznamov
 
 
 Administrátor:
 
-zobrazí zoznam používateľov a vyhľadá ich podľa mena
+zobrazí zoznam používateľov
 
-odstráni nevhodnú pieseň, súbor, zoznam alebo komentár
+odstráni nevhodnú pieseň, súbor alebo komentár
 
-pridáva, premenúva a maže žánre (používaný žáner sa zmazať nedá)
+pridáva, upravuje a maže žánre
 
 blokovanie a odstraňovanie používateľov
 
-## Entity
+## Plánované entity
 
-users - registrovaný používateľ. Atribúty: id, username, passwordHash, role, isBlocked.
 
-genres - žáner na kategorizáciu a filtrovanie piesní. Atribúty: id, name.
+Pouzivatel - registrovaný používateľ systému. Atribúty: id_pouzivatela, meno, email, heslo, rola, zablokovany, datum_registracie.
 
-songs - pieseň. Atribúty: id, title, tonality, genreId (FK), userId (FK), isPublic.
+Zaner - slúži na kategorizáciu a filtrovanie hodnôt v tabuľke piesní. Atribúty: id_zanru, nazov.
 
-comments - komentár k piesni. Atribúty: id, songId (FK), userId (FK), text, createdAt.
+Piesen - jednotlivá pieseň. Atribúty: id_piesne, nazov, tonina, verejna, vyradena, datum_vytvorenia, id_zanru (FK), id_pouzivatela (FK).
 
-sheets - nahraný súbor s notami. Atribúty: id, songId (FK), name, storedName, type.
+Zoznam - zoznam piesní používateľa. Atribúty: id_zoznamu, nazov, verejny, id_pouzivatela (FK).
 
-playlists - zoznam piesní používateľa. Atribúty: id, name, isPublic, userId (FK).
+Zoznam_piesen - asociačná tabuľka, rozklad vzťahu M:N medzi zoznamami a piesňami. Atribúty: id_zoznamu (FK), id_piesne (FK), datum_pridania.
 
-playlist_songs - asociačná tabuľka, rozklad vzťahu M:N medzi zoznamami a piesňami. Atribúty: id, playlistId (FK), songId (FK), addedAt, isExcluded (pieseň je dočasne vyradená z náhodného výberu), position (poradie v zozname).
+Komentar - komentár používateľa. Atribúty: id_komentara, text, datum_vytvorenia, id_pouzivatela (FK), id_piesne (FK).
+
+Subor - nahrané noty k piesni. Atribúty: id_suboru, typ, nazov, id_piesne (FK).
 
 
 ## Vzťahy medzi entitami
 
-users - songs: 1:N - používateľ môže pridať viac piesní, každá pieseň má jedného autora.
+Pouzivatel - Piesen: 1:N - používateľ môže pridať viac piesní, každá pieseň má jedného autora.
 
-users - playlists: 1:N - používateľ môže vytvoriť viac zoznamov, každý zoznam patrí jednému používateľovi.
+Pouzivatel - Zoznam: 1:N - používateľ môže vytvoriť viac zoznamov, každý zoznam patrí jednému používateľovi.
 
-users - comments: 1:N - používateľ môže napísať viac komentárov, každý komentár má jedného autora.
+Pouzivatel - Komentar: 1:N - používateľ môže napísať viac komentárov, každý komentár má jedného autora.
 
-genres - songs: 1:N - jeden žáner môže mať viac piesní, pieseň má práve jeden žáner.
+Zaner - Piesen: 1:N - jeden žáner môže mať viac piesní, pieseň má práve jeden žáner.
 
-songs - comments: 1:N - pieseň môže mať viac komentárov, každý komentár patrí jednej piesni.
+Piesen - Komentar: 1:N - pieseň môže mať viac komentárov, každý komentár patrí jednej piesni.
 
-songs - sheets: 1:N - pieseň môže mať viac súborov s notami (najviac 5).
+Piesen - Subor: 1:N - pieseň môže mať viac pripojených notových súborov.
 
-songs - playlists: M:N - pieseň môže byť vo viacerých zoznamoch a zoznam môže obsahovať viac piesní. Vzťah je realizovaný asociačnou tabuľkou playlist_songs.
+Piesen - Zoznam: M:N - pieseň môže byť vo viacerých zoznamoch a zoznam môže obsahovať viac piesní. Vzťah je realizovaný asociačnou tabuľkou Zoznam_piesen.
 
 
 ## Hlavné stránky aplikácie
 
-Domov - krátky opis aplikácie, najnovšie verejné piesne a zoznamy.
+Domovská stránka - popis aplikácie, vyhľadávanie, filtre, karty piesní.
 
-Piesne - karty piesní, vyhľadávanie, filtre, triedenie a postupné načítavanie.
+Detail piesne - zobrazenie nôt, údaje o piesni (autor, tónina, žáner), tlačidlá na stiahnutie nôt a pridanie do zoznamu, komentáre.
 
-Moje piesne - verejné aj súkromné piesne prihláseného používateľa.
+Formulár piesne (pridať/upraviť) – formulár s validáciou na klientovi aj serveri a nahrávaním/správou súborov s notami.
 
-Detail piesne - zobrazenie nôt, údaje o piesni (autor, tónina, žáner), stiahnutie nôt, pridanie do zoznamu, komentáre.
+Moje piesne a zoznamy - prehľad vlastných piesní a zoznamov s možnosťou úpravy a mazania, náhodného výberu piesne zo zoznamu.
 
-Formulár piesne (pridať/upraviť) - údaje o piesni, viditeľnosť a nahrávanie/správa súborov s notami, validácia na klientovi aj serveri.
-
-Zoznamy - vlastné zoznamy a verejné zoznamy ostatných používateľov.
-
-Detail zoznamu - piesne v zozname, ich poradie a odoberanie, náhodný výber, dočasné vyradenie a export do CSV.
-
-Formulár zoznamu (pridať/upraviť) - názov a nastavenie verejný/súkromný.
+Detail zoznamu piesní - piesne v zozname, odoberanie piesní, nastavenie verejný/súkromný.
 
 Prihlásenie a registrácia - formuláre pre autentifikáciu a vytvorenie účtu.
 
-Profil - údaje o účte a zmena hesla.
-
-Administrácia - správa používateľov (blokovanie, odstránenie), najnovšie komentáre a správa žánrov (prístupné len pre admina).
+Admin panel - správa používateľov (blokovanie, odstránenie), moderovanie obsahu (prístupné len pre admina).
 
 
 ## Rozdelenie funkcionality
 
-Hotové funkcie:
+Základné funkcie:
 
 
 registrácia, prihlásenie a odhlásenie. heslá ukladané ako hash
@@ -149,34 +136,24 @@ nahrávanie notových súborov (PNG/JPG) s kontrolou typu a veľkosti, ich zobra
 
 zoznamy piesní s nastavením verejný/súkromný a pridávaním/odoberaním piesní (vzťah M:N)
 
-komentovanie verejných piesní (pridanie, úprava a mazanie vlastných komentárov) cez AJAX
+komentovanie verejných piesní (pridanie, mazanie vlastných komentárov) cez AJAX
 
 vyhľadávanie a filtrovanie piesní podľa názvu, tóniny a žánru cez AJAX
 
-admin: blokovanie/odstraňovanie používateľov, odstraňovanie nevhodného obsahu a správa žánrov
+admin: blokovanie/odstraňovanie používateľov a odstraňovanie nevhodného obsahu
 
 validácia všetkých vstupov (typ aj platná hodnota) na strane klienta aj servera
 
-ochrana proti SQL injection, XSS a CSRF, ochrana prístupu k súborom a chránených akcií
+ochrana proti SQL injection, ochrana prístupu k súborom a chránených akcií
 
 responzívny dizajn (mobil aj desktop)
-
-svetlý a tmavý režim s prepínačom, predvolene podľa nastavenia systému
-
-nahrávanie nôt pretiahnutím myšou do formulára
-
-zmena poradia piesní v zozname (pretiahnutím alebo šípkami)
-
-export zoznamu piesní do CSV
-
-profil používateľa so zmenou hesla
 
 spustenie v prostredí Docker s automatickým importom ukážkových dát
 
 náhodný výber piesne podľa zvolených kritérií (žáner, tónina) a jej dočasné vyradenie zo zoznamu
 
 
-Možné rozšírenia (zatiaľ nie sú implementované):
+Rozširujúce funkcie:
 
 
 hodnotenie piesní hviezdičkami (nová entita Hodnotenie) s priemerným hodnotením
@@ -189,6 +166,62 @@ zobrazenie nôt v prekrývacom okne priamo z domovskej stránky
 
 podpora PDF súborov s notami
 
-obnova zabudnutého hesla
+zmena poradia piesní v zozname
 
-export zoznamu piesní do PDF
+profil používateľa so zmenou hesla, obnova zabudnutého hesla
+
+export zoznamu piesní do PDF alebo CSV
+
+tmavý režim
+
+## Doplnenie: skutočný stav aplikácie
+
+Text vyššie je pôvodný návrh. Táto časť opisuje, čo je hotové a v čom sa výsledok od návrhu líši.
+
+### Entity v databáze
+
+V kóde sú použité anglické názvy:
+
+| Návrh | Tabuľka | Stĺpce |
+|---|---|---|
+| Pouzivatel | users | id, username, passwordHash, role, isBlocked |
+| Zaner | genres | id, name |
+| Piesen | songs | id, title, tonality, genreId (FK), userId (FK), isPublic |
+| Zoznam | playlists | id, name, isPublic, userId (FK) |
+| Zoznam_piesen | playlist_songs | id, playlistId (FK), songId (FK), addedAt, isExcluded, position |
+| Komentar | comments | id, songId (FK), userId (FK), text, createdAt |
+| Subor | sheets | id, songId (FK), name, storedName, type |
+
+Vzťahy medzi entitami zodpovedajú návrhu. Rozdiely oproti návrhu:
+
+- vyradenie piesne (isExcluded) je pri zaradení do zoznamu, nie pri piesni, lebo tá istá pieseň môže byť vo viacerých zoznamoch
+- position určuje poradie piesne v zozname
+- email a dátum registrácie používateľa ani dátum vytvorenia piesne sa neukladajú
+
+### Hotové funkcie
+
+Hotové sú všetky základné funkcie z návrhu. Z rozširujúcich funkcií sú hotové:
+
+- zmena poradia piesní v zozname (pretiahnutím alebo šípkami)
+- profil používateľa so zmenou hesla
+- export zoznamu piesní do CSV
+- tmavý režim (predvolene podľa nastavenia systému)
+
+Navyše oproti návrhu:
+
+- úprava vlastného komentára
+- nahrávanie nôt pretiahnutím myšou do formulára
+- vyhľadávanie používateľov v administrácii podľa mena
+- odstraňovanie nevhodných zoznamov administrátorom
+- ochrana proti XSS a CSRF
+
+Ostatné rozširujúce funkcie z návrhu zatiaľ nie sú implementované.
+
+### Stránky
+
+- Domov: krátky opis aplikácie, najnovšie verejné piesne a zoznamy
+- Piesne: vyhľadávanie, filtre, triedenie a karty piesní (v návrhu súčasť domovskej stránky)
+- Moje piesne a Zoznamy: dve samostatné stránky namiesto jednej
+- Formulár zoznamu: názov a nastavenie verejný/súkromný
+- Profil: údaje o účte a zmena hesla
+- Žánre: správa žánrov, prístupná z administrácie
