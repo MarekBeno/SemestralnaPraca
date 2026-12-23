@@ -29,7 +29,7 @@ class SheetViewer {
     }
 }
 
-/** Pole na výber nôt: kontrola typu, veľkosti a počtu, náhľady a odobratie súboru pred odoslaním. */
+/** Pole na výber nôt: výber aj pretiahnutie myšou, kontrola typu, veľkosti a počtu, náhľady a odobratie súboru. */
 class SheetPicker {
     constructor(field) {
         this.input = field.querySelector('input[type=file]');
@@ -45,10 +45,36 @@ class SheetPicker {
         this.errors.className = 'sheet-errors';
         this.errors.setAttribute('role', 'alert');
         this.input.after(this.list, this.errors);
+        this.bindDrop(field);
 
         this.input.addEventListener('change', () => this.addFiles([...this.input.files]));
         document.querySelectorAll('form.sheet-delete').forEach((form) => {
             form.addEventListener('submit', (event) => this.deleteSaved(event, form));
+        });
+    }
+
+    /** Súbory sa dajú do poľa aj pretiahnuť (HTML5 Drag and Drop), ďalej sa spracujú rovnako ako vybrané. */
+    bindDrop(field) {
+        const hint = document.createElement('p');
+        hint.className = 'meta';
+        hint.textContent = 'Súbory môžeš sem aj pretiahnuť myšou.';
+        field.append(hint);
+
+        // bez preventDefault by prehliadač pustený súbor otvoril namiesto stránky
+        field.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            field.classList.add('dragging');
+        });
+        field.addEventListener('dragleave', (event) => {
+            // prechod nad vnorený prvok tiež vyvolá dragleave, vtedy kurzor pole ešte neopustil
+            if (!field.contains(event.relatedTarget)) {
+                field.classList.remove('dragging');
+            }
+        });
+        field.addEventListener('drop', (event) => {
+            event.preventDefault();
+            field.classList.remove('dragging');
+            this.addFiles([...event.dataTransfer.files]);
         });
     }
 

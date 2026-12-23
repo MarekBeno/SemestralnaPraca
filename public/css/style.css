@@ -171,6 +171,7 @@ textarea{resize:vertical;min-height:6rem}
 .sheet-list span{flex:1;min-width:0;overflow-wrap:anywhere}
 .sheet-errors{color:var(--accent);font-weight:600}
 .sheet-errors:empty{display:none}
+#sheet-field.dragging{outline:3px dashed var(--accent);outline-offset:.5rem;border-radius:.25rem}
 
 /* zoznamy piesní */
 .playlist-section{margin-bottom:2rem}
