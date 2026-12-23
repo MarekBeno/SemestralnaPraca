@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Core\AppController;
+use App\Http\CsvResponse;
 use App\Models\Playlist;
 use App\Models\PlaylistSong;
 use App\Models\Song;
@@ -16,8 +17,8 @@ use Framework\Http\Responses\Response;
  */
 class PlaylistController extends AppController
 {
-    /** Prehľad a detail sú verejné (súkromný zoznam stráži detail), ostatné vyžaduje prihlásenie. */
-    private const PUBLIC_ACTIONS = ['index', 'detail'];
+    /** Prehľad, detail a export sú verejné (súkromný zoznam stráži getVisiblePlaylist), ostatné vyžaduje prihlásenie. */
+    private const PUBLIC_ACTIONS = ['index', 'detail', 'export'];
 
     public function authorize(Request $request, string $action): bool
     {
@@ -37,10 +38,7 @@ class PlaylistController extends AppController
     /** Piesne v zozname a náhodný výber z nich (parameter pick, voliteľne genre a tonality). */
     public function detail(Request $request): Response
     {
-        $playlist = $this->getPlaylistOr404((int)$request->value('id'));
-        if (!$playlist->isVisibleTo($this->user)) {
-            throw new HttpException(403);
-        }
+        $playlist = $this->getVisiblePlaylist((int)$request->value('id'));
         $genre = (string)$request->value('genre');
         $tonality = (string)$request->value('tonality');
         $wasPicked = $request->value('pick') === '1';
@@ -52,6 +50,18 @@ class PlaylistController extends AppController
             'wasPicked' => $wasPicked,
             'picked' => $wasPicked ? $playlist->pickRandom($this->user, $genre, $tonality) : null,
         ]);
+    }
+
+    /** Stiahne piesne zoznamu ako tabuľku CSV v poradí, v akom sú v zozname. */
+    public function export(Request $request): Response
+    {
+        $playlist = $this->getVisiblePlaylist((int)$request->value('id'));
+        $rows = [['Poradie', 'Názov', 'Tónina', 'Žáner', 'Autor']];
+        foreach ($playlist->getItems($this->user) as $index => $item) {
+            $song = $item->getSong();
+            $rows[] = [$index + 1, $song->getTitle(), $song->getTonality(), $song->getGenre(), $song->getAuthor()];
+        }
+        return new CsvResponse($playlist->getName() . '.csv', $rows);
     }
 
     /** Prázdny formulár na nový zoznam. */
@@ -206,6 +216,16 @@ class PlaylistController extends AppController
         $playlist = Playlist::getOne($id);
         if ($playlist === null) {
             throw new HttpException(404);
+        }
+        return $playlist;
+    }
+
+    /** Zoznam, ktorý smie aktuálny používateľ vidieť (verejný alebo vlastný), inak chyba 403. */
+    private function getVisiblePlaylist(int $id): Playlist
+    {
+        $playlist = $this->getPlaylistOr404($id);
+        if (!$playlist->isVisibleTo($this->user)) {
+            throw new HttpException(403);
         }
         return $playlist;
     }

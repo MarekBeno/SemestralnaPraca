@@ -84,6 +84,9 @@ $excludedCount = count(array_filter($items, fn($item) => $item->isExcluded()));
 
 <section class="card panel" aria-label="Piesne v zozname">
     <p class="meta">Vytvoril: <?= e($playlist->getAuthor()) ?> &bull; Počet piesní: <?= count($items) ?></p>
+    <?php if (count($items) > 0) : ?>
+        <p class="restore-form"><a class="btn btn-sm" href="<?= $link->url('playlist.export', ['id' => $playlist->getId()]) ?>">Stiahnuť ako CSV</a></p>
+    <?php endif ?>
     <?php if ($isOwner && $excludedCount > 0) : ?>
         <form class="restore-form" method="post" action="<?= $link->url('playlist.restore') ?>">
             <?= \App\Core\Csrf::field() ?>
