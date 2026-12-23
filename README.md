@@ -155,6 +155,8 @@ ochrana proti SQL injection, XSS a CSRF, ochrana prístupu k súborom a chránen
 
 responzívny dizajn (mobil aj desktop)
 
+svetlý a tmavý režim s prepínačom, predvolene podľa nastavenia systému
+
 spustenie v prostredí Docker s automatickým importom ukážkových dát
 
 náhodný výber piesne podľa zvolených kritérií (žáner, tónina) a jej dočasné vyradenie zo zoznamu
@@ -178,5 +180,3 @@ zmena poradia piesní v zozname
 profil používateľa so zmenou hesla, obnova zabudnutého hesla
 
 export zoznamu piesní do PDF alebo CSV
-
-tmavý režim

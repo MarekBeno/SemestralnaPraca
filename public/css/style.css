@@ -1,35 +1,57 @@
-:root{--navy:#04406d;--deep:#052a4b;--royal:#031486;--lav:#a6b0de;--lav-l:#dde1f3;--lav-xl:#eef0fa;--cream:#ffffdd;--bg:#fafae3;--card:#fffff6;--muted:#4f6b86}
+/* farby: light-dark(svetlý režim, tmavý režim), platný režim určuje vlastnosť color-scheme */
+:root{
+ color-scheme:light dark;
+ --navy:light-dark(#04406d,#c3cff2);
+ --deep:light-dark(#052a4b,#f2f1df);
+ --royal:light-dark(#031486,#5265d6);
+ --accent:light-dark(#031486,#b3beff);
+ --lav:light-dark(#a6b0de,#3b4c7d);
+ --lav-l:light-dark(#dde1f3,#263659);
+ --lav-xl:light-dark(#eef0fa,#1e2c4a);
+ --cream:#ffffdd;
+ --bg:light-dark(#fafae3,#0e1626);
+ --card:light-dark(#fffff6,#172238);
+ --field:light-dark(#fff,#101a2d);
+ --header:light-dark(#04406d,#0a2a47);
+ --muted:light-dark(#4f6b86,#a7b4d0);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
 html{font-size:clamp(14px,.5vw + 9px,20px)}
 *{box-sizing:border-box;margin:0}
 body{font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--deep);line-height:1.5}
 a{color:inherit;text-decoration:none}
-:focus-visible{outline:3px solid var(--royal);outline-offset:2px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .container{max-width:84rem;margin:0 auto;padding:0 1.5rem}
 
 /* tlačidlá */
 .btn{display:inline-block;padding:0.5625rem 1.125rem;border-radius:0.5rem;border:2px solid var(--navy);background:none;color:var(--navy);font:600 .95rem inherit;font-family:inherit;cursor:pointer;text-align:center}
 .btn-primary{background:var(--royal);border-color:var(--royal);color:var(--cream)}
-.btn-dark{background:var(--navy);color:var(--cream)}
+.btn-dark{background:var(--header);color:var(--cream)}
 .btn-light{background:var(--lav);border-color:var(--lav);color:var(--deep)}
-.btn-white{background:#fff;border-color:#fff}
+.btn-white{background:var(--field);border-color:var(--field)}
 .btn-cream{border-color:var(--cream);color:var(--cream)}
 .btn-sm{padding:0.3125rem 0.75rem;font-size:.85rem}
 .btn-block{display:block;width:100%}
-input,select,textarea{font:inherit;color:var(--deep);padding:0.5625rem 0.875rem;border:2px solid var(--lav);border-radius:0.5rem;background:#fff;min-width:0}
+input,select,textarea{font:inherit;color:var(--deep);padding:0.5625rem 0.875rem;border:2px solid var(--lav);border-radius:0.5rem;background:var(--field);min-width:0}
 .card{background:var(--card);border:2px solid var(--lav);border-radius:0.75rem}
 
 /* hlavička */
-.site-header{background:var(--navy);color:var(--cream)}
+.site-header{background:var(--header);color:var(--cream)}
 .header-inner{display:flex;align-items:center;gap:1.5rem;min-height:4.5rem;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:0.75rem;font-size:1.5rem;font-weight:700}
 .logo{width:2.5rem;height:2.5rem;border-radius:0.5rem;background:var(--lav);color:var(--deep);font-size:.65rem;display:grid;place-items:center}
 .main-nav{flex:1}
 .main-nav ul{list-style:none;padding:0;display:flex;gap:1.75rem}
 .main-nav a{padding:0.375rem 0;border-bottom:3px solid transparent}
-.main-nav a[aria-current=page]{font-weight:700;border-color:var(--lav)}
+.main-nav a[aria-current=page]{font-weight:700;border-color:light-dark(#a6b0de,#a9b8ff)}
 .auth{display:flex;gap:0.75rem;align-items:center}
 .user{display:flex;align-items:center;gap:0.625rem;font-weight:600}
 .avatar{width:2.25rem;height:2.25rem;border-radius:50%;background:var(--lav);color:var(--deep);display:grid;place-items:center;font-size:.8rem;font-weight:700}
+.theme-toggle{flex:none;width:2.375rem;height:2.375rem;padding:0;border:0;border-radius:.5rem;background:none;color:var(--cream);cursor:pointer}
+.theme-toggle .sun,:root[data-theme=dark] .theme-toggle .moon{display:none}
+:root[data-theme=dark] .theme-toggle .sun{display:inline}
+.theme-toggle:hover{background:rgba(255,255,221,.15)}
 #menu-toggle,.menu-btn{display:none}
 
 /* úvodný banner */
@@ -47,7 +69,7 @@ main{padding:1.75rem 0 3rem}
 .song-card:hover{border-color:var(--navy)}
 .card-link::after{content:"";position:absolute;inset:0}
 .card-link:focus-visible{outline:none}
-.song-card:has(.card-link:focus-visible){outline:3px solid var(--royal);outline-offset:2px}
+.song-card:has(.card-link:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
 .song-thumb{background:var(--lav-l);height:7.75rem;padding:0 1.375rem 0.875rem;display:flex;flex-direction:column;justify-content:flex-end}
 .song-thumb h2{font-size:1.2rem}
 .song-thumb p,.meta{color:var(--muted);font-size:.9rem}
@@ -96,6 +118,8 @@ textarea{resize:vertical;min-height:6rem}
  .header-inner{gap:1rem}
  .main-nav ul{gap:.25rem 1rem;flex-wrap:wrap}
  .main-nav a{white-space:nowrap}
+ .auth{gap:.5rem}
+ .user .avatar{display:none}
  .song-grid{grid-template-columns:repeat(2,1fr)}
  .detail-grid{grid-template-columns:1fr;gap:1.5rem}
  .notes-preview{height:18.75rem}
@@ -109,9 +133,10 @@ textarea{resize:vertical;min-height:6rem}
  #menu-toggle:checked ~ .main-nav{padding-top:0.875rem}
  .main-nav ul{flex-direction:column;gap:0;width:100%}
  .main-nav a{display:block;padding:0.75rem 0;border-bottom:1px solid rgba(255,255,221,.25)}
- .main-nav a[aria-current=page]{border-bottom-color:var(--lav)}
+ .main-nav a[aria-current=page]{border-bottom-color:light-dark(#a6b0de,#a9b8ff)}
  .auth{padding:0.875rem 0 0.375rem}
  .auth .btn,.auth form{flex:1}
+ .user .avatar{display:grid}
  .container{padding:0 1rem}
  .hero{padding:1.375rem 1.125rem}.hero h1,.page-title h1{font-size:1.6rem}
  .song-grid{grid-template-columns:1fr}
@@ -130,7 +155,7 @@ textarea{resize:vertical;min-height:6rem}
 .field{display:grid;gap:.35rem;margin-bottom:1rem}
 .field label{font-weight:700}
 .form-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.5rem}
-.alert{border:2px solid var(--royal);background:var(--lav-xl);border-radius:.5rem;padding:.75rem 1rem;margin-bottom:1rem}
+.alert{border:2px solid var(--accent);background:var(--lav-xl);border-radius:.5rem;padding:.75rem 1rem;margin-bottom:1rem}
 .inline-form{display:inline-flex;margin:0}
 .card-actions{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .empty{text-align:center;color:var(--muted);padding:2rem 0}
@@ -144,7 +169,7 @@ textarea{resize:vertical;min-height:6rem}
 .sheet-list li{display:flex;align-items:center;gap:.75rem;padding:.5rem;border:2px solid var(--lav-l);border-radius:.5rem}
 .sheet-list img{width:3rem;height:3.75rem;object-fit:cover;object-position:top;border-radius:.25rem;background:#fff}
 .sheet-list span{flex:1;min-width:0;overflow-wrap:anywhere}
-.sheet-errors{color:var(--royal);font-weight:600}
+.sheet-errors{color:var(--accent);font-weight:600}
 .sheet-errors:empty{display:none}
 
 /* zoznamy piesní */

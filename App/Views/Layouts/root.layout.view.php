@@ -24,6 +24,7 @@ $active = fn(string $controller) => $current === $controller ? ' aria-current="p
     <title><?= App\Configuration::APP_NAME ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= $link->asset('favicons/favicon.svg') ?>">
     <link rel="stylesheet" href="<?= $link->asset('css/style.css') ?>">
+    <script src="<?= $link->asset('js/theme.js') ?>"></script>
 </head>
 <body>
 <header class="site-header">
@@ -45,6 +46,10 @@ $active = fn(string $controller) => $current === $controller ? ' aria-current="p
             </ul>
         </nav>
         <div class="auth">
+            <button class="theme-toggle" id="theme-toggle" type="button" hidden>
+                <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+                <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
+            </button>
             <?php if ($user->isLoggedIn()) { ?>
                 <span class="user"><span class="avatar"><?= e(mb_strtoupper(mb_substr($user->getName(), 0, 2))) ?></span><?= e($user->getName()) ?></span>
                 <form class="inline-form" method="post" action="<?= $link->url('auth.logout') ?>">
