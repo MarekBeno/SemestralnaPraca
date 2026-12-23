@@ -13,19 +13,26 @@ class CommentSection {
 
     onSubmit(event) {
         const form = event.target.closest('form');
-        if (!form || this.busy) {
+        if (!form) {
             return;
         }
         event.preventDefault();
+        // kým sa čaká na odpoveď, ďalšie odoslanie sa ignoruje (dvojklik by uložil komentár dvakrát)
+        if (this.busy) {
+            return;
+        }
         this.send(form.action, {method: 'POST', body: new FormData(form)}, () => form.submit());
     }
 
     onClick(event) {
         const link = event.target.closest('.comment-actions a');
-        if (!link || this.busy) {
+        if (!link) {
             return;
         }
         event.preventDefault();
+        if (this.busy) {
+            return;
+        }
         this.send(link.href, {method: 'GET'}, () => { window.location.href = link.href; });
     }
 

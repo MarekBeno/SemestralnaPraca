@@ -10,6 +10,10 @@ class AdminPanel {
         section.addEventListener('submit', (event) => {
             event.preventDefault();
             const form = event.target;
+            // dvojklik by po zmazaní skončil chybou 404, lebo záznam už neexistuje
+            if (!startSending(form)) {
+                return;
+            }
             this.send(form.action, {method: 'POST', body: new FormData(form)}, () => form.submit());
         });
         section.addEventListener('click', (event) => {
