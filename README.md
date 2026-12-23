@@ -107,7 +107,7 @@ songs - playlists: M:N - pieseň môže byť vo viacerých zoznamoch a zoznam m�
 
 ## Hlavné stránky aplikácie
 
-Domov - úvodná stránka s krátkym opisom aplikácie.
+Domov - krátky opis aplikácie, najnovšie verejné piesne a zoznamy.
 
 Piesne - karty piesní, vyhľadávanie, filtre, triedenie a postupné načítavanie.
 

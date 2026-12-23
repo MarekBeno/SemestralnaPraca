@@ -5,6 +5,8 @@
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \Framework\Auth\AppUser $user */
 
+$withActions = true; // pre kartu zoznamu
+
 // vlastné a verejné zoznamy sa zobrazujú rovnakými kartami
 $sections = ['Verejné zoznamy' => $public];
 if ($user->isLoggedIn()) {
@@ -28,27 +30,7 @@ if ($user->isLoggedIn()) {
         <?php endif ?>
         <div class="song-grid">
             <?php foreach ($playlists as $playlist) : ?>
-                <article class="card song-card">
-                    <div class="song-thumb">
-                        <h3><a class="card-link" href="<?= $link->url('playlist.detail', ['id' => $playlist->getId()]) ?>"><?= e($playlist->getName()) ?></a></h3>
-                        <p>Počet piesní: <?= count($playlist->getItems($user)) ?></p>
-                    </div>
-                    <div class="song-body">
-                        <?php if ($playlist->isOwnedBy($user)) : ?>
-                            <p><span class="chip"><?= $playlist->isPublic() ? 'Verejný' : 'Súkromný' ?></span></p>
-                            <div class="card-actions">
-                                <a class="btn btn-sm" href="<?= $link->url('playlist.edit', ['id' => $playlist->getId()]) ?>">Upraviť</a>
-                                <form class="inline-form playlist-delete" method="post" action="<?= $link->url('playlist.delete') ?>">
-                                    <?= \App\Core\Csrf::field() ?>
-                                    <input type="hidden" name="id" value="<?= $playlist->getId() ?>">
-                                    <button class="btn btn-sm" type="submit">Zmazať</button>
-                                </form>
-                            </div>
-                        <?php else : ?>
-                            <p class="meta">Vytvoril: <?= e($playlist->getAuthor()) ?></p>
-                        <?php endif ?>
-                    </div>
-                </article>
+                <?php require __DIR__ . '/card.view.php' ?>
             <?php endforeach ?>
         </div>
     </section>
